@@ -33,22 +33,36 @@ func gameRoot() string {
 	return dir
 }
 
+func platName() string {
+	arch := "x64"
+	if runtime.GOARCH == "arm64" {
+		arch = "arm64"
+	}
+	os_ := map[string]string{"windows": "windows", "linux": "linux", "darwin": "macos"}[runtime.GOOS]
+	return os_ + "-" + arch
+}
+
+// runtime/<platform>/python (all-in-one packages), or runtime/python (single platform packages)
 func pythonCandidates(fr string) [][]string {
-	rt := filepath.Join(fr, "runtime", "python")
 	var c [][]string
+	for _, rt := range []string{filepath.Join(fr, "runtime", platName(), "python"), filepath.Join(fr, "runtime", "python")} {
+		if runtime.GOOS == "windows" {
+			c = append(c, []string{filepath.Join(rt, "python.exe")})
+		} else {
+			c = append(c, []string{filepath.Join(rt, "bin", "python3")})
+		}
+	}
 	if runtime.GOOS == "windows" {
-		c = append(c, []string{filepath.Join(rt, "python.exe")})
 		c = append(c, []string{"py", "-3"}, []string{"python"})
 	} else {
-		c = append(c, []string{filepath.Join(rt, "bin", "python3")})
 		c = append(c, []string{"python3"}, []string{"python"})
 	}
 	return c
 }
 
 func findPython(fr string) []string {
-	for i, c := range pythonCandidates(fr) {
-		if i == 0 {
+	for _, c := range pythonCandidates(fr) {
+		if filepath.IsAbs(c[0]) {
 			if st, err := os.Stat(c[0]); err == nil && !st.IsDir() {
 				return c
 			}

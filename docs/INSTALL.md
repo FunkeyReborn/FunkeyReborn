@@ -6,14 +6,14 @@
 - Nothing else: the release zips embed Python 3.12 (`FunkeyReborn/runtime`, from python-build-standalone).
 
 ## Steps
-1. Download the zip for your system from Releases and extract it **into the game folder**:
+1. Download the release zip (all systems in one) and extract it **into the game folder**:
    ```
    <game folder>/
      Main.swf
      data/  zones/  ...
-     FunkeyReborn.exe | Play_FunkeyReborn | FunkeyReborn.app     <- the starter
+     FunkeyReborn.exe  Play_FunkeyReborn  FunkeyReborn.app     <- the starters (Windows / Linux / macOS)
      FunkeyReborn/          <- new
-       core/  mods/  launcher/  server/  runtime/ (Python)
+       core/  mods/  launcher/  server/  runtime/<platform>/python
    ```
 2. Start it. The first time it saves your original `Main.swf` as `Main.swf.orig`, patches `Main.swf` so it loads the mod API, compiles the mods into `<game folder>/mods/` and writes `mods.txt`; then a window opens with the game on Ruffle. Press **F8** for the mod menu.
 3. After changing a mod, recompile with `FunkeyReborn.exe --rebuild` (`./Play_FunkeyReborn --rebuild`) or `Rebuild_mods.bat`.
@@ -23,7 +23,7 @@ Starter options (all platforms): `--no-as3 --no-mp --size WxH --maximized --brow
 ### macOS
 The app is not signed. Once, in Terminal: `xattr -dr com.apple.quarantine "<game folder>"`, then right-click `FunkeyReborn.app` > Open.
 ### Linux
-`chmod +x Play_FunkeyReborn FunkeyReborn/runtime/python/bin/*` if your unzip dropped the permissions.
+`chmod +x Play_FunkeyReborn FunkeyReborn/runtime/linux-x64/python/bin/*` if your unzip dropped the permissions.
 ### From a git clone (no runtime)
 Clone into the game folder; the starter falls back to the `python3` / `py` found on the PATH. The `.bat` files also work.
 
