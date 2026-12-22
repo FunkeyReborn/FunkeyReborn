@@ -21,7 +21,7 @@ Steps 1-2 are the same, then start `OpenFK.exe` as usual: the mods live in `Main
 
 ## Add mods
 - Drop the mod's `.as` file (or its folder) in `FunkeyReborn\mods`, run `Rebuild_mods.bat`.
-- Or keep extra mods elsewhere: `Rebuild_mods.bat --mods C:\path\to\FunkeyReborn-Mods`.
+- Or put the [Mods repository](https://github.com/FunkeyReborn/Mods) as a folder named `Mods` **next to** `FunkeyReborn` (inside the game folder): `Rebuild_mods.bat` picks it up automatically. Another location: `Rebuild_mods.bat --mods C:\path\to\Mods`.
 - Disable a mod: put `#` in front of its line in `<game folder>\mods\mods.txt`.
 
 ## Uninstall
