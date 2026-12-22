@@ -43,6 +43,7 @@ class Hub:
         s.next_id = max(s.next_id, 1000)
         s.games['12'] = Dominoes(s)
         s.games['10'] = Trunk(s)
+        s.games['2'] = Chat(s)
 
     # ------------------------------------------------------------ accounts
     def _load(s):
@@ -363,6 +364,7 @@ class BotSession:
             if g: g.bot_joined(me, el.get('bid', ''), el.get('av', ''))
 
 from trunk import Trunk
+from chat import Chat
 
 BONES = [(a, b) for a in range(7) for b in range(a, 7)]       # id = index, double-six set
 

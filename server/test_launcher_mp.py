@@ -61,8 +61,14 @@ os.makedirs(gh + '/data/mp'); os.makedirs(gj + '/data/mp'); os.makedirs(gf + '/d
 json.dump({'host': True, 'host_name': 'Saved', 'host_port': mp3, 'host_max': 4}, open(gh + '/data/mp/connect.json', 'w'))
 json.dump({'server': '127.0.0.1:%d' % mp3, 'password': ''}, open(gj + '/data/mp/connect.json', 'w'))
 json.dump({'server': '127.0.0.1:1', 'password': ''}, open(gf + '/data/mp/connect.json', 'w'))
-A = [subprocess.Popen([sys.executable, R + '/launcher/launcher.py', g, '--no-window', '--no-as3', '--port', str(p)], stdout=subprocess.PIPE, text=True, env=env) for g, p in ((gh, p_h), (gj, p_j), (gf, p_f))]
-time.sleep(5)
+def _launch(g, p): return subprocess.Popen([sys.executable, R + '/launcher/launcher.py', g, '--no-window', '--no-as3', '--port', str(p)], stdout=subprocess.PIPE, text=True, env=env)
+def _wait(p):
+    for _ in range(150):
+        try: get('http://127.0.0.1:%d/__mp/status' % p); return
+        except Exception: time.sleep(0.2)
+A = [_launch(gh, p_h)]; _wait(p_h)               # the host first: the other launchers join it as they start
+A += [_launch(gj, p_j), _launch(gf, p_f)]; _wait(p_j); _wait(p_f)
+time.sleep(1)
 try:
     chk2('saved "host" starts hosting', get('http://127.0.0.1:%d/__mp/status' % p_h)['server']['name'] == 'Saved')
     chk2('saved server -> joins it', get('http://127.0.0.1:%d/__mp/status' % p_j)['mode'] == 'join')

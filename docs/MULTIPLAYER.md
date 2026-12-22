@@ -87,6 +87,14 @@ cleaning stations and ~490 furniture items), the loot balance, owned assets and 
 `data/mp/profiles/<name>/trunk.json`. Crib rooms for sale are not available (the list is empty). Guests keep their purchases for the session only.
 Angus Manor itself (Funkeystown) still needs a Keystone, as in the original game.
 
-## Protocol coverage (checked against the UBFunkeysServer reference)
+## Protocol coverage
 
-The local server answers: core login (`a_*`), user plugin (`u_reg u_gbl u_ccs u_cph u_abd u_dbd u_spm u_inv u_inr p`), galaxy (`lpv vsu spp sp lp gls`), the Trunk shop (plugin 10) and Dominoes. Chat rooms, Rainbow Shootout and the other multiplayer games are not implemented.
+Checked against the community servers: [UBFunkeysServer](https://github.com/Lautha1/UBFunkeysServer) (Java), [A1Emu](https://github.com/GittyMac/A1Emu) (C#) and [Terra](https://github.com/kleineluka/terra) (Node, MIT). The code here is written again for FunkeyReborn.
+
+| Plugin | Status |
+|---|---|
+| 0 Core, 1 Users, 7 Galaxy (profile save/load, leaderboards) | yes |
+| 10 Trunk (Angus' Lab shop) | yes, everything free |
+| 2 Chat: lobbies, crib visits, presence, messages, world sync (`server/chat.py`) | yes, from the Terra protocol notes; not yet checked in the real game |
+| 12 Dominoes | yes, against FunkeyBot |
+| 4 Jongg, 5 Rainbow Shootout / Soccer, 3 Boxing, 6 Billiards, 8, 9 | not implemented (the board setup of Jongg is not documented anywhere; run the launcher with `--mp-debug` to log what the game sends) |
