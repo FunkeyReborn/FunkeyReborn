@@ -5,17 +5,24 @@ Everything is offline-friendly and uses only the standard library.
 
 ## Quick start
 
-| I want to... | Do this |
+Just start the game (`FunkeyReborn.exe`). By default it uses its **built-in local server**: accounts, unique Funkey names, friends,
+FunkeyBot and the saved profile all live on your PC, nothing to set up.
+
+To change the destination, click the small globe button in the top-right corner of the game window (or press **F9**):
+
+| Tab | What it does |
 |---|---|
-| Open the menu (join / host / play alone) | `Play_Multiplayer.bat` (Windows), `./Play_Multiplayer.sh` (macOS / Linux) |
-| Host and play at once | Menu -> **Host a game**. The window shows the address to give your friends. |
-| Join a friend | Menu -> **Join a game**. Games on your local network appear automatically, otherwise type `IP:port`. |
-| Run a server without playing | `Server_FunkeyReborn.bat` / `./Server_FunkeyReborn.sh` |
+| **Local server** | the default |
+| **Join a game** | connect to a friend's game: pick it in the list (same network) or type `IP:port` + password |
+| **Host a game** | let friends join you; the panel shows the address to give them (stop it any time) |
+
+The choice is saved in `data/mp/connect.json` and used at the next start. If the saved server cannot be reached the game falls back to
+the local server (the globe turns red) and keeps your choice. Without the game window: `Server_FunkeyReborn.bat` / `./Server_FunkeyReborn.sh`.
 
 Command line (all optional, `FunkeyReborn.exe` / `Play_FunkeyReborn` accept them too):
 
 ```
---menu                 open the multiplayer menu first
+--menu                 open the multiplayer panel page first
 --host                 host straight away (settings from data/mp/server.json)
 --join IP[:port]       join straight away
 --password PW          server password (host/dedicated) or the password to join with
@@ -64,3 +71,10 @@ forwards that stream to the host over TCP; in host mode the same stream also arr
 py server/selftest.py          # protocol level: password, full, ban, whitelist, kick, discovery
 py server/test_launcher_mp.py  # host + join + dedicated server through the launcher
 ```
+
+## data/mp/connect.json
+
+```json
+{ "server": "local", "password": "", "host": false, "host_name": "My world", "host_password": "", "host_max": 8, "host_port": 7777 }
+```
+`server`: `local` or `IP:port`. `host: true` opens the game to friends at every start.

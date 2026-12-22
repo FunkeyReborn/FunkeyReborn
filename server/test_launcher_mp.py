@@ -51,4 +51,25 @@ try:
 finally:
     for p in (H,J): p.terminate()
     for d in (g1,g2,g3): shutil.rmtree(d,ignore_errors=True)
-print('ALL OK' if ok else 'FAILURES'); sys.exit(0 if ok else 1)
+
+# ---- default destination saved in data/mp/connect.json (no menu needed)
+ok2 = True
+def chk2(n, c):
+    global ok2; print(('ok  ' if c else 'FAIL'), n); ok2 &= bool(c)
+gh = mk(); gj = mk(); gf = mk(); p_h, p_j, p_f, mp3 = free(), free(), free(), free()
+os.makedirs(gh + '/data/mp'); os.makedirs(gj + '/data/mp'); os.makedirs(gf + '/data/mp')
+json.dump({'host': True, 'host_name': 'Saved', 'host_port': mp3, 'host_max': 4}, open(gh + '/data/mp/connect.json', 'w'))
+json.dump({'server': '127.0.0.1:%d' % mp3, 'password': ''}, open(gj + '/data/mp/connect.json', 'w'))
+json.dump({'server': '127.0.0.1:1', 'password': ''}, open(gf + '/data/mp/connect.json', 'w'))
+A = [subprocess.Popen([sys.executable, R + '/launcher/launcher.py', g, '--no-window', '--no-as3', '--port', str(p)], stdout=subprocess.PIPE, text=True, env=env) for g, p in ((gh, p_h), (gj, p_j), (gf, p_f))]
+time.sleep(5)
+try:
+    chk2('saved "host" starts hosting', get('http://127.0.0.1:%d/__mp/status' % p_h)['server']['name'] == 'Saved')
+    chk2('saved server -> joins it', get('http://127.0.0.1:%d/__mp/status' % p_j)['mode'] == 'join')
+    f = get('http://127.0.0.1:%d/__mp/status' % p_f); chk2('unreachable saved server -> local fallback + error', f['mode'] == 'single' and f['error'] == 'unreachable')
+    chk2('switch back to local is saved', get('http://127.0.0.1:%d/__mp/single' % p_j, {})['ok'] and json.load(open(gj + '/data/mp/connect.json'))['server'] == 'local')
+    chk2('stop hosting', get('http://127.0.0.1:%d/__mp/unhost' % p_h, {})['ok'] and 'server' not in get('http://127.0.0.1:%d/__mp/status' % p_h))
+finally:
+    for p in A: p.terminate()
+    for d in (gh, gj, gf): shutil.rmtree(d, ignore_errors=True)
+print('ALL OK' if ok2 else 'FAILURES'); sys.exit(0 if ok and ok2 else 1)

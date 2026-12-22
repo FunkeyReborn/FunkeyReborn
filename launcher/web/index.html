@@ -1,5 +1,6 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>U.B. Funkeys</title><link rel="icon" type="image/png" href="/icon.png">
-<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#c{width:100vw;height:100vh}#msg{position:fixed;left:0;right:0;top:40%;text-align:center;color:#9ab;font:16px sans-serif}</style>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#c{width:100vw;height:100vh}#msg{position:fixed;left:0;right:0;top:40%;text-align:center;color:#9ab;font:16px sans-serif}#mpb{position:fixed;right:8px;top:8px;z-index:20;width:34px;height:34px;border-radius:50%;border:2px solid #fffa;background:#1b2a4acc;color:#fff;font:18px/30px sans-serif;text-align:center;cursor:pointer;opacity:.35;transition:opacity .2s}#mpb:hover,#mpb.on{opacity:1}#mpb.err{background:#b3261e}#mpb.host{background:#1e7a2e}
+#mpo{position:fixed;inset:0;z-index:30;background:#000a;display:none;align-items:center;justify-content:center}#mpo iframe{width:min(760px,96vw);height:min(640px,94vh);border:0;border-radius:22px;background:#fff}</style>
 <script>
 window.RufflePlayer = window.RufflePlayer || {};
 window.RufflePlayer.config = { publicPath: "/__ruffle/", autoplay: "on", allowScriptAccess: true, unmuteOverlay: "hidden",
@@ -8,7 +9,7 @@ window.RufflePlayer.config = { publicPath: "/__ruffle/", autoplay: "on", allowSc
   socketProxy: __MP__ ? [{ host: "a1.mattel.com", port: 80, proxyUrl: "ws://" + location.host + "/ws" }] : [] };
 </script>
 <script src="/__ruffle/ruffle.js"></script></head>
-<body><div id="c"></div><pre id="perf" style="display:none;position:fixed;left:6px;top:6px;margin:0;padding:4px 7px;background:#000b;color:#7f7;font:12px monospace;z-index:9;pointer-events:none"></pre><div id="msg">Chargement…</div>
+<body><div id="mpb" title="Multiplayer (F9)">&#127760;</div><div id="mpo"><iframe id="mpf"></iframe></div><div id="c"></div><pre id="perf" style="display:none;position:fixed;left:6px;top:6px;margin:0;padding:4px 7px;background:#000b;color:#7f7;font:12px monospace;z-index:9;pointer-events:none"></pre><div id="msg">Chargement…</div>
 <script>
 window.addEventListener("load", () => {
   const r = window.RufflePlayer.newest(), p = r.createPlayer(), box = document.getElementById("c");
@@ -44,6 +45,15 @@ window.addEventListener("load", () => {
     const x = Math.round((e.clientX - b.left - (b.width - 800 * s) / 2) / s), y = Math.round((e.clientY - b.top - (b.height - 600 * s) / 2) / s);
     deliver('<rightclick x="' + x + '" y="' + y + '" />');
   });
+  (function(){ var b = document.getElementById("mpb"), o = document.getElementById("mpo"), f = document.getElementById("mpf");
+    function openp(){ f.src = "/menu?embed=1"; o.style.display = "flex"; b.classList.add("on"); }
+    function closep(){ o.style.display = "none"; b.classList.remove("on"); f.src = "about:blank"; }
+    b.onclick = function(){ o.style.display === "flex" ? closep() : openp(); };
+    o.onclick = function(e){ if (e.target === o) closep(); };
+    window.addEventListener("keydown", function(e){ if (e.key === "F9") { e.preventDefault(); b.onclick(); } else if (e.key === "Escape" && o.style.display === "flex") closep(); });
+    window.addEventListener("message", function(e){ if (e.data === "fk-close") closep(); if (e.data === "fk-reload") location.reload(); });
+    function st(){ fetch("/__mp/status").then(function(r){ return r.json(); }).then(function(d){ b.className = (o.style.display === "flex" ? "on " : "") + (d.error ? "err" : d.mode === "host" ? "host" : ""); b.title = "Multiplayer (F9) - " + (d.mode === "join" ? "online server" : d.mode === "host" ? "hosting" : "local server") + (d.error ? " - unavailable: " + d.error : ""); }).catch(function(){}); }
+    st(); setInterval(st, 5000); })();
   setInterval(() => { fetch("/__ping", { method: "POST", body: "{}" }).catch(() => {}); }, 2000);
 
   // ---- Ruffle warnings/errors go to launcher.log (texture problems, unsupported things...)

@@ -54,7 +54,7 @@ Launcher options: `--no-as3` (no AS3 bridge) · `--no-mp` (no local server, 100%
 ## Known limits
 
 - **AS3 support is rough.** Paradox Green games (Lillytadd Tiles, Rasteroids) and user levels run on a hidden second Ruffle player through a LocalConnection bridge. They work but expect glitches. Some games need the right Funkey (Tadd for Lillytadd, Rastro for Rasteroids).
-- **Multiplayer:** host or join a game on your network, like a Terraria server (`Play_Multiplayer.bat`, see [docs/MULTIPLAYER.md](docs/MULTIPLAYER.md)). It is experimental: Unique Funkey names, accounts, online profile copy and the always-online `FunkeyBot` friend work; real player-to-player games and online Rasteroids are not finished.
+- **Multiplayer:** host or join a game on your network, like a Terraria server (globe button / F9 in the game window, see [docs/MULTIPLAYER.md](docs/MULTIPLAYER.md)). It is experimental: Unique Funkey names, accounts, online profile copy and the always-online `FunkeyBot` friend work; real player-to-player games and online Rasteroids are not finished.
 - Mods are AS2 and live in the main movie, so the overlay is hidden while an AS3 minigame is on top.
 - The mod compiler supports a **subset** of ActionScript 2 (no `break`, `continue`, `try`, `switch`, classes). See the SDK docs.
 - Launcher messages are partly in French for now.

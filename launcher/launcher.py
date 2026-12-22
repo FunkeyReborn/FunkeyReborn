@@ -174,6 +174,36 @@ def start_hosting(over=None, bind='0.0.0.0'):
     net = mpnet.NetServer(HUB, cfg, log=log, bind=bind).start()
     MPS['net'] = net; MPS['mode'] = 'host'; return net
 
+def conn_path(): return os.path.join(GAME, 'data', 'mp', 'connect.json')
+def load_conn():
+    """where the game connects: {"server": "local" | "ip:port", "password": "", "host": bool, "host_name": .., "host_password": .., "host_max": .., "host_port": ..}"""
+    try:
+        with open(conn_path(), encoding='utf-8') as f: d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError): return {}
+def save_conn(**kw):
+    d = load_conn(); d.update(kw)
+    try:
+        os.makedirs(os.path.dirname(conn_path()), exist_ok=True)
+        with open(conn_path(), 'w', encoding='utf-8') as f: json.dump(d, f, indent=1)
+    except OSError: pass
+    return d
+
+def apply_conn():
+    """startup: use the saved destination; an unreachable server falls back to the local one (the saved choice is kept)"""
+    c = load_conn(); srv = c.get('server') or 'local'
+    if srv != 'local':
+        try:
+            h_, p_ = mpnet.parse_address(srv); sk, _ = mpnet.connect(h_, p_, c.get('password', ''), timeout=4); sk.close()
+            MPS.update(mode='join', join=(h_, p_, c.get('password', '')), error=''); print('Online server: %s:%d' % (h_, p_), flush=True)
+        except (mpnet.JoinError, ValueError) as e:
+            MPS['error'] = getattr(e, 'reason', 'bad'); print('Server %s not available (%s): using the local server instead.' % (srv, MPS['error']), flush=True); log('mp: fallback to local', srv, MPS['error'])
+    if c.get('host') and MPS['mode'] != 'join':
+        try:
+            net = start_hosting({'name': c.get('host_name'), 'password': c.get('host_password'), 'max_players': c.get('host_max'), 'port': c.get('host_port')})
+            print('Friends can join you: ' + '  '.join('%s:%d' % (ip, net.port) for ip in mpnet.local_ips()), flush=True)
+        except OSError as e: print('Cannot host (%s)' % e, flush=True); log('mp: host failed', e)
+
 def mp_status():
     net = MPS['net']
     d = {'mode': MPS['mode'], 'error': MPS['error'], 'ips': mpnet.local_ips()}
@@ -181,22 +211,33 @@ def mp_status():
     if MPS['join']: d['join'] = {'host': MPS['join'][0], 'port': MPS['join'][1]}
     return d
 
+def stop_hosting():
+    if MPS['net']: MPS['net'].stop(); MPS['net'] = None
+    if MPS['mode'] == 'host': MPS['mode'] = 'single'
+
 def mp_action(act, b):
-    """POST /__mp/<act>: the multiplayer menu page"""
+    """POST /__mp/<act>: the multiplayer panel; every choice is saved in data/mp/connect.json"""
     try:
-        if act == 'single': MPS.update(mode='single', chosen=True); return {'ok': True}
+        if act == 'state':
+            d = mp_status(); c = load_conn(); d['saved'] = {k: v for k, v in c.items() if k not in ('password', 'host_password')}; d['ok'] = True; return d
+        if act == 'single':
+            MPS.update(mode='host' if MPS['net'] else 'single', join=None, error=''); save_conn(server='local', password=''); return {'ok': True}
         if act == 'query':
             host, port = mpnet.parse_address(b.get('address', ''))
             _, info = mpnet.connect(host, port, '', query=True, timeout=4); return {'ok': True, 'info': info}
         if act == 'join':
             host, port = mpnet.parse_address(b.get('address', ''))
             sk, info = mpnet.connect(host, port, b.get('password', ''), timeout=5)       # a real handshake: wrong password / full / banned show up here
-            sk.close()
-            MPS.update(mode='join', join=(host, port, b.get('password', '')), chosen=True, error=''); return {'ok': True, 'info': info}
+            sk.close(); stop_hosting()
+            MPS.update(mode='join', join=(host, port, b.get('password', '')), error='')
+            save_conn(server='%s:%d' % (host, port), password=b.get('password', '')); return {'ok': True, 'info': info}
         if act == 'host':
-            net = start_hosting({'name': (b.get('name') or '').strip()[:40], 'password': b.get('password') or '', 'max_players': int(b.get('max') or 8),
-                                 'port': int(b.get('port') or mpnet.DEFAULT_PORT)})
-            MPS['chosen'] = True; return {'ok': True, 'info': net.info(), 'ips': mpnet.local_ips()}
+            stop_hosting()
+            over = {'name': (b.get('name') or '').strip()[:40], 'password': b.get('password') or '', 'max_players': int(b.get('max') or 8), 'port': int(b.get('port') or mpnet.DEFAULT_PORT)}
+            net = start_hosting(over); MPS.update(join=None, error='')
+            save_conn(host=True, host_name=over['name'], host_password=over['password'], host_max=over['max_players'], host_port=net.port, server='local', password='')
+            return {'ok': True, 'info': net.info(), 'ips': mpnet.local_ips()}
+        if act == 'unhost': stop_hosting(); save_conn(host=False); return {'ok': True}
         return {'ok': False, 'error': 'unknown'}
     except mpnet.JoinError as e: return {'ok': False, 'error': e.reason}
     except (ValueError, OSError) as e: return {'ok': False, 'error': 'bad' if isinstance(e, ValueError) else 'port', 'detail': str(e)}
@@ -316,7 +357,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if p0 in ('/menu', '/menu.html'): return s.send_file(os.path.join(WEB, 'multiplayer.html'), 'text/html; charset=utf-8')
         if p0 == '/__mp/discover': return s.json({'servers': mpnet.discover(1.2), 'ips': mpnet.local_ips(), 'mode': MPS['mode']})
         if p0 == '/__mp/status': return s.json(mp_status())
-        if p0 in ('/', '/index.html') and MENU and MPS['mode'] == 'single' and not MPS.get('chosen'):
+        if p0 == '/__mp/state': return s.json(mp_action('state', {}))
+        if p0 in ('/', '/index.html') and MENU and MPS['mode'] == 'single' and not MPS.get('chosen') and not MPS['net']:
             s.send_response(302); s.send_header('Location', '/menu'); s.end_headers(); return
         if MP and s.path.split('?')[0] == '/ws' and s.headers.get('Upgrade', '').lower() == 'websocket': return ws_serve(s)
         if s.path.split('?')[0] in ('/', '/index.html'):
@@ -409,6 +451,7 @@ def main():
         try: h_, p_ = mpnet.parse_address(MPJOIN, int(MPPORT) if MPPORT else mpnet.DEFAULT_PORT)
         except ValueError: sys.exit('Bad --join address: ' + MPJOIN)
         MPS.update(mode='join', join=(h_, p_, MPPW or ''), chosen=True); print('Joining %s:%d ...' % (h_, p_), flush=True)
+    elif MP and not MPHOST and not DEDICATED: apply_conn()
     elif MP and MPHOST:
         net = start_hosting({'name': MPNAME, 'password': MPPW, 'max_players': int(MPMAX) if MPMAX else None, 'port': int(MPPORT) if MPPORT else None}); MPS['chosen'] = True
         print('Hosting "%s": friends join with %s' % (net.info()['name'], '  '.join('%s:%d' % (ip, net.port) for ip in mpnet.local_ips())), flush=True)
