@@ -17,7 +17,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..', 'core'))      # rdf codec
 sys.path.insert(0, os.path.join(HERE, '..', 'server'))    # local multiplayer server
 import rdf
-import mpserver, mpnet
+import mpserver, mpnet, fkplugins
 
 RUFFLE_URL = 'https://registry.npmjs.org/@ruffle-rs/ruffle/-/ruffle-0.8.0.tgz'
 args = [a for a in sys.argv[1:]]
@@ -253,10 +253,19 @@ def console_loop(net):
             print(r, flush=True)
     except (EOFError, OSError, KeyboardInterrupt): pass
 
+def make_hub():
+    """the multiplayer hub + the server plugins: FunkeyReborn\\server_plugins, FunkeyReborn\\mods\\*\\server and Mods\\*\\server"""
+    hub = mpserver.Hub(os.path.join(GAME, 'data', 'mp'), log=log, debug=MPDEBUG)
+    fk = os.path.join(HERE, '..'); folders = [os.path.join(fk, 'server_plugins')]
+    for base in (os.path.join(fk, 'mods'), os.path.join(GAME, 'Mods')):
+        if os.path.isdir(base): folders += [os.path.join(base, d, 'server') for d in sorted(os.listdir(base))]
+    fkplugins.load_plugins(hub, [os.path.abspath(f) for f in folders], os.path.join(GAME, 'data', 'mp', 'plugin_data'))
+    return hub
+
 def run_dedicated():
     global HUB
     os.makedirs(os.path.join(GAME, 'data', 'mp'), exist_ok=True)
-    HUB = mpserver.Hub(os.path.join(GAME, 'data', 'mp'), log=log, debug=MPDEBUG)
+    HUB = make_hub()
     net = start_hosting({'name': MPNAME, 'password': MPPW, 'max_players': int(MPMAX) if MPMAX else None, 'port': int(MPPORT) if MPPORT else None})
     i = net.info(); print('FunkeyReborn server "%s" is running.' % i['name'], flush=True)
     print('  Players join with:  ' + '   '.join('%s:%d' % (ip, net.port) for ip in mpnet.local_ips()), flush=True)
@@ -446,7 +455,7 @@ def main():
         srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
     port = srv.server_address[1]; url = 'http://127.0.0.1:%d/' % port
     global HUB
-    if MP: HUB = mpserver.Hub(os.path.join(GAME, 'data', 'mp'), log=log, debug=MPDEBUG)
+    if MP: HUB = make_hub()
     if MP and MPJOIN:
         try: h_, p_ = mpnet.parse_address(MPJOIN, int(MPPORT) if MPPORT else mpnet.DEFAULT_PORT)
         except ValueError: sys.exit('Bad --join address: ' + MPJOIN)

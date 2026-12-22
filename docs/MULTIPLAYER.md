@@ -87,6 +87,13 @@ cleaning stations and ~490 furniture items), the loot balance, owned assets and 
 `data/mp/profiles/<name>/trunk.json`. Crib rooms for sale are not available (the list is empty). Guests keep their purchases for the session only.
 Angus Manor itself (Funkeystown) still needs a Keystone, as in the original game.
 
+## Server plugins
+
+The built-in server loads plugins written in Python: `FunkeyReborn\server_plugins\*.py`, and the `server\` folder of each mod
+(`FunkeyReborn\mods\<id>\server\*.py`, `Mods\<id>\server\*.py`). A mod talks to its plugin with `ModAPI.net`. Plugin ids 30-99 are free
+to use. Details and examples: the SDK chapter *Server plugins* and the [FunkeyServer](https://github.com/FunkeyReborn/FunkeyServer) repository.
+Install only plugins you have read: they run with your rights.
+
 ## Protocol coverage
 
 Checked against the community servers: [UBFunkeysServer](https://github.com/Lautha1/UBFunkeysServer) (Java), [A1Emu](https://github.com/GittyMac/A1Emu) (C#) and [Terra](https://github.com/kleineluka/terra) (Node, MIT). The code here is written again for FunkeyReborn.

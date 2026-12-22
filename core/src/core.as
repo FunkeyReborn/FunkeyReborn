@@ -297,6 +297,110 @@ if (!_global.ModAPI) {
         mc.loadMovie(path);
         ModAPI.log("loading " + path);
     };
+
+    // ---- network: talk to server plugins (see the SDK chapter "Server plugins")
+    // ModAPI.net.send(pluginId, "<tag a=\"1\"/>", bid)   ModAPI.net.on(pluginId, "tag", function (node, bid) { ... })
+    ModAPI.net = {};
+    ModAPI.net.hs = {};
+    ModAPI.net.hooked = false;
+    ModAPI.net.on = function (pid, tag, fn) {
+        var k = pid + ":" + tag;
+        if (!ModAPI.net.hs[k]) { ModAPI.net.hs[k] = []; }
+        ModAPI.net.hs[k].push(fn);
+    };
+    ModAPI.net.service = function () {
+        var a = _level0.ArkOne;
+        if (!a || !a.aServiceList) { return null; }
+        var i = 0;
+        while (i < a.aServiceList.length) {
+            if (a.aServiceList[i].bOnline) { return a.aServiceList[i]; }
+            i++;
+        }
+        return null;
+    };
+    ModAPI.net.online = function () { return ModAPI.net.service() != null; };
+    ModAPI.net.send = function (pid, msg, bid) {
+        var s = ModAPI.net.service();
+        if (!s) { return false; }
+        if (bid == undefined) { bid = "0"; }
+        s.send(msg, "" + pid, "" + bid);
+        return true;
+    };
+    ModAPI.net.incoming = function (handler, node) {
+        var p = ("" + handler).split("_");
+        var l = ModAPI.net.hs[p[0] + ":" + node.nodeName];
+        if (!l) { return; }
+        var i = 0;
+        while (i < l.length) { l[i](node, p[1]); i++; }
+    };
+    // ArkOne (the game's connection) is created after the mods are loaded: hook it as soon as it exists
+    ModAPI.net.tick = function () {
+        if (ModAPI.net.hooked) { return; }
+        var a = _level0.ArkOne;
+        if (!a || !a.send2plugin) { return; }
+        ModAPI.net.hooked = true;
+        var orig = a.send2plugin;
+        a.send2plugin = function (handler, doc) {
+            ModAPI.net.incoming(handler, doc);
+            return orig.call(this, handler, doc);
+        };
+        ModAPI.emit("net");
+    };
+
+
+    // ---- promo codes: ModAPI.addCode("MyCode", 100, ["61d", "78c:2"])  then  ModAPI.redeem("mycode") -> "ok" | "used" | "unknown" | "busy"
+    // The prize goes through the game's own promo-code path (popup, sounds, once per profile).
+    ModAPI.codes = {};
+    ModAPI.addCode = function (code, coins, items) {
+        ModAPI.codes[("" + code).toLowerCase()] = { code: "" + code, coins: coins, items: items };
+    };
+    ModAPI.hasCode = function (code) { return ModAPI.codes[("" + code).toLowerCase()] != undefined; };
+    ModAPI.codeUsed = function (code) {
+        var u = _level0.User;
+        if (!u || !u.getPromocode) { return false; }
+        return u.getPromocode(("" + code).toLowerCase()) != null;
+    };
+    ModAPI.redeem = function (code) {
+        var c = ModAPI.codes[("" + code).toLowerCase()];
+        if (!c) { return "unknown"; }
+        if (ModAPI.codeUsed(c.code)) { return "used"; }
+        var st = utils.storages.CStaticStorage;
+        var opt = new XML();
+        opt.ignoreWhite = true;
+        opt.parseXML("" + st.getData("OPTIONS"));
+        var root = opt.firstChild;
+        if (!root) { return "busy"; }
+        var pc = null;
+        var n = root.firstChild;
+        while (n != null) {
+            if (n.nodeName == "promocodes") { pc = n; }
+            n = n.nextSibling;
+        }
+        if (!pc) { pc = opt.createElement("promocodes"); root.appendChild(pc); }
+        var node = opt.createElement("promocode");
+        node.attributes.value = c.code;
+        if (c.items) {
+            var i = 0;
+            while (i < c.items.length) {
+                var parts = ("" + c.items[i]).split(":");
+                var it = opt.createElement("item");
+                it.attributes.value = parts[0];
+                it.attributes.cnt = (parts[1] ? parts[1] : "1");
+                node.appendChild(it);
+                i++;
+            }
+        }
+        if (c.coins) {
+            var co = opt.createElement("coins");
+            co.attributes.value = "" + c.coins;
+            node.appendChild(co);
+        }
+        pc.appendChild(node);
+        st.setData("OPTIONS", opt.toString());
+        _level0.Promotion.showPromoCodePrize(st.getData("USER_PROFILE_XML"));
+        return "ok";
+    };
+
     ModAPI.loadMods = function () {
         var lv = new LoadVars();
         lv.onData = function (src) {
@@ -320,7 +424,7 @@ if (!_global.ModAPI) {
         var i = 0;
         while (i < ModAPI.anims.length) { ModAPI.anims[i].tick(); i++; }
     };
-    ModAPI.top.onEnterFrame = function () { ModAPI.emit("frame"); ModAPI.updateCursor(); ModAPI.tickAnims(); };
+    ModAPI.top.onEnterFrame = function () { ModAPI.net.tick(); ModAPI.emit("frame"); ModAPI.updateCursor(); ModAPI.tickAnims(); };
     if (_global.CUser) {
         ModAPI.hook(_global.CUser.prototype, "setBalance", null, function (self, r, n, cur) { ModAPI.emit("balance", n, cur); });
     }

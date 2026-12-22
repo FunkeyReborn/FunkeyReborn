@@ -10,7 +10,7 @@ r"""Build + install the mod layer into a U.B. Funkeys folder.
 """
 import os, sys, shutil, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import modc
+import modc, content
 here = os.path.dirname(os.path.abspath(__file__)); root = here          # core/ (src/ lives next to this file)
 DEFAULT_MODS = os.path.join(os.path.dirname(here), 'mods')                  # FunkeyReborn/mods (essential mods)
 
@@ -38,6 +38,11 @@ def main(game, fps=None, mod_dirs=None):
     for src in [found[k] for k in sorted(found)]:
         name = os.path.splitext(os.path.basename(src))[0]
         code = open(src, encoding='utf-8').read().replace('@IDS@', ids).replace('@FUNKEYS@', fk).replace('@FKG@', fkg).replace('@ZACC@', zacc).replace('@MARTS@', marts).replace('@I18N@', i18n)
+        cj = content.find(src)
+        if cj:
+            data = content.load(cj); bad = content.validate(data)
+            if bad: sys.exit('%s: %s' % (cj, '; '.join(bad)))
+            code += content.to_as(data)
         open(os.path.join(mods_out, name + '.swf'), 'wb').write(modc.make_swf(modc.compile_source(code)))
         names.append(name + '.swf'); print('mod compiled:', name)
     lst = os.path.join(mods_out, 'mods.txt')
