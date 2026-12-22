@@ -57,7 +57,7 @@ def ifind(root, rel):
 
 def ensure_ruffle():
     if os.path.exists(os.path.join(RUF, 'ruffle.js')): return
-    print('Telechargement de Ruffle (10 Mo, une seule fois)...', flush=True)
+    print('Downloading Ruffle (10 MB, one time)...', flush=True)
     data = urllib.request.urlopen(RUFFLE_URL, timeout=120).read()
     os.makedirs(RUF, exist_ok=True)
     with tarfile.open(fileobj=io.BytesIO(data), mode='r:gz') as t:
@@ -67,7 +67,7 @@ def ensure_ruffle():
                 if '..' in rel: continue
                 dst = os.path.join(RUF, rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
                 with open(dst, 'wb') as f: f.write(t.extractfile(m).read())
-    if not os.path.exists(os.path.join(RUF, 'ruffle.js')): sys.exit('Ruffle introuvable apres telechargement')
+    if not os.path.exists(os.path.join(RUF, 'ruffle.js')): sys.exit('Ruffle not found after download')
 
 # ------------------------------------------------------------------ host protocol (what OpenFK does)
 def safe(part):
@@ -245,14 +245,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 # ------------------------------------------------------------------ window
 def find_browser():
+    """a Chromium-based browser (Edge, Chrome, Chromium, Brave) on Windows, macOS or Linux; None = use the default browser"""
     if BROWSER: return BROWSER
-    pf = [os.environ.get(k, '') for k in ('ProgramFiles(x86)', 'ProgramFiles', 'LocalAppData')]
-    cands = []
-    for b in pf:
-        cands += [os.path.join(b, r'Microsoft\Edge\Application\msedge.exe'), os.path.join(b, r'Google\Chrome\Application\chrome.exe')]
-    for c in cands:
-        if c and os.path.exists(c): return c
-    for n in ('msedge', 'chrome', 'google-chrome', 'chromium'):
+    c = []
+    if os.name == 'nt':
+        for b in [os.environ.get(k, '') for k in ('ProgramFiles(x86)', 'ProgramFiles', 'LocalAppData')]:
+            c += [os.path.join(b, r'Microsoft\Edge\Application\msedge.exe'), os.path.join(b, r'Google\Chrome\Application\chrome.exe'),
+                  os.path.join(b, r'BraveSoftware\Brave-Browser\Application\brave.exe')]
+    elif sys.platform == 'darwin':
+        for base in ('/Applications', os.path.expanduser('~/Applications')):
+            for app, exe in (('Google Chrome', 'Google Chrome'), ('Microsoft Edge', 'Microsoft Edge'), ('Chromium', 'Chromium'), ('Brave Browser', 'Brave Browser')):
+                c.append('%s/%s.app/Contents/MacOS/%s' % (base, app, exe))
+    for x in c:
+        if x and os.path.exists(x): return x
+    for n in ('msedge', 'microsoft-edge', 'chrome', 'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'brave-browser'):
         p = shutil.which(n)
         if p: return p
     return None
@@ -267,29 +273,47 @@ def prefer_gpu(exe):
         log('GPU preference: high performance for', exe)
     except Exception as e: log('GPU preference failed', repr(e))
 
+def ensure_built():
+    """first run: patch Main.swf and compile the mods (what Rebuild_mods.bat does)"""
+    if os.path.exists(os.path.join(GAME, 'mods', 'mods.txt')) and os.path.exists(os.path.join(GAME, 'Main.swf.orig')): return
+    b = os.path.join(HERE, '..', 'core', 'build.py')
+    if not os.path.exists(b): return
+    print('First start: preparing the mods (one time)...', flush=True); log('first run build')
+    cmd = [sys.executable, b, GAME]
+    extra = os.path.join(HERE, '..', '..', 'Mods')
+    if os.path.isdir(extra): cmd += ['--mods', extra]
+    r = subprocess.run(cmd, capture_output=True, text=True); log('build', r.returncode, (r.stdout + r.stderr)[-400:])
+    if r.returncode: print('Mod build failed (see launcher.log). The game starts without mods.', flush=True)
+
 def main():
-    if not os.path.exists(os.path.join(GAME, 'Main.swf')): sys.exit('Main.swf introuvable dans ' + GAME)
+    if not os.path.exists(os.path.join(GAME, 'Main.swf')): sys.exit('Main.swf not found in ' + GAME + ' (FunkeyReborn must sit inside the game folder)')
+    ensure_built()
     ensure_ruffle()
     # The port must stay the same between launches: the browser keys the saved mod settings (SharedObjects) on the address.
     try: srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Handler)
     except OSError:
-        print('ATTENTION : le port %d est deja pris (une autre fenetre du jeu est ouverte ?). Les reglages des mods ne seront pas sauvegardes cette fois.' % PORT, flush=True)
+        print('WARNING: port %d is already in use (is another game window open?). Mod settings will not be saved this time.' % PORT, flush=True)
         srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
     port = srv.server_address[1]; url = 'http://127.0.0.1:%d/' % port
     global HUB
     if MP: HUB = mpserver.Hub(os.path.join(GAME, 'data', 'mp'), log=log, debug=MPDEBUG)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    print('Serveur : ' + url + '   (jeu : ' + GAME + ')', flush=True); log('start', url, GAME)
+    print('Server: ' + url + '   (game: ' + GAME + ')', flush=True); log('start', url, GAME)
     proc = None
     if not NO_WINDOW:
         exe = find_browser()
-        if not exe: sys.exit('Edge ou Chrome introuvable : ouvre ' + url + ' dans un navigateur (ou utilise --browser chemin.exe)')
-        prefer_gpu(exe)
-        prof = os.path.join(HERE, 'profile'); os.makedirs(prof, exist_ok=True)
-        cmd = [exe, '--app=' + url + ('?' + '&'.join(x for x in (('q=' + QUALITY) if QUALITY else '', ('r=' + RENDERER) if RENDERER else '') if x) if (QUALITY or RENDERER) else ''), '--user-data-dir=' + prof, '--no-first-run', '--no-default-browser-check',
-               '--autoplay-policy=no-user-gesture-required', '--ignore-gpu-blocklist', '--force_high_performance_gpu', '--enable-gpu-rasterization', '--enable-zero-copy', '--disable-features=Translate,msEdgeFirstRunExperience']
-        cmd.append('--window-size=%s' % SIZE.replace('x', ',') if SIZE else '--start-maximized' if MAXIMIZED or not SIZE else '')
-        proc = subprocess.Popen([c for c in cmd if c]); log('browser', exe)
+        if not exe:
+            import webbrowser
+            print('No Chromium-based browser found (Edge, Chrome, Chromium, Brave): opening your default browser. Chrome or Edge works best; --browser <path> picks one.', flush=True)
+            log('default browser'); webbrowser.open(url)
+            exe = None
+        else: prefer_gpu(exe)
+        if exe:
+            prof = os.path.join(HERE, 'profile'); os.makedirs(prof, exist_ok=True)
+            cmd = [exe, '--app=' + url + ('?' + '&'.join(x for x in (('q=' + QUALITY) if QUALITY else '', ('r=' + RENDERER) if RENDERER else '') if x) if (QUALITY or RENDERER) else ''), '--user-data-dir=' + prof, '--no-first-run', '--no-default-browser-check',
+                   '--autoplay-policy=no-user-gesture-required', '--ignore-gpu-blocklist', '--force_high_performance_gpu', '--enable-gpu-rasterization', '--enable-zero-copy', '--disable-features=Translate,msEdgeFirstRunExperience']
+            cmd.append('--window-size=%s' % SIZE.replace('x', ',') if SIZE else '--start-maximized' if MAXIMIZED or not SIZE else '')
+            proc = subprocess.Popen([c for c in cmd if c]); log('browser', exe)
     started = time.time()
     try:
         while not STATE['stop']:

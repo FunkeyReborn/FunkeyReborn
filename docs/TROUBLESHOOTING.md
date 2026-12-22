@@ -2,7 +2,7 @@
 
 | Problem | What to do |
 |---|---|
-| `py` is not recognized | Install Python 3 from python.org and tick **"Install launcher for all users"** / "Add to PATH". |
+| "Python was not found" | The `FunkeyReborn/runtime` folder is missing: extract the full release zip again. (From a git clone: install Python 3.) |
 | `Main.swf not found` | `FunkeyReborn` must sit **inside** the game folder (next to `Main.swf`). Or set `FK_GAME=<game folder>`. |
 | The window opens but the game stays black | Look at `FunkeyReborn\launcher\launcher.log`. Try `Play_FunkeyReborn.bat --renderer canvas`. |
 | F8 does nothing | Run `Rebuild_mods.bat` once; check `<game folder>\mods\mods.txt` lists `mods/cheatmenu.swf`. |

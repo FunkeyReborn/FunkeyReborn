@@ -11,11 +11,12 @@
 ## Install (3 steps)
 
 1. **Install U.B. Funkeys** the usual way. You should have a folder with `Main.swf` in it (the *game folder*).
-2. **Download the latest release** of FunkeyReborn (the `.zip` in [Releases](../../releases)) and **extract it into the game folder**. You must end up with `<game folder>\FunkeyReborn\` next to `Main.swf`.
-3. **Double-click `FunkeyReborn\Rebuild_mods.bat` once**, then `FunkeyReborn\Play_FunkeyReborn.bat`. In game, press **F8**.
+2. **Download the release for your system** (`windows-x64`, `linux-x64`, `macos-arm64` or `macos-x64` zip in [Releases](../../releases)) and **extract it into the game folder**. You must end up with `<game folder>/FunkeyReborn/` next to `Main.swf`.
+3. **Start it**: `FunkeyReborn.exe` (Windows), `./Play_FunkeyReborn` (Linux) or `FunkeyReborn.app` (macOS). In game, press **F8**.
 
-Requirements: Windows, [Python 3](https://www.python.org/downloads/) (the `py` launcher), Edge or Chrome. The first launch downloads Ruffle (10 MB).
-Running from a git clone works the same way: clone into the game folder.
+Python is **included** (`FunkeyReborn/runtime`), nothing to install. The first start prepares the mods (a few seconds) and downloads Ruffle (10 MB). You need Edge, Chrome, Brave or Chromium (any other browser works too, in a normal tab).
+macOS: the app is unsigned, run `xattr -dr com.apple.quarantine <game folder>` once in Terminal, then right-click > Open.
+Running from a git clone works too (clone into the game folder, system Python 3 is used when `runtime/` is absent).
 
 More: [docs/INSTALL.md](docs/INSTALL.md) (details) · [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
