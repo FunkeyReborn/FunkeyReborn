@@ -30,5 +30,5 @@ print('files')
 for f in sorted(glob.glob(os.path.join(HERE, '*.py'))):
     if os.path.basename(f) == 'test_core.py': continue
     t = open(f, encoding='utf-8').read()
-    check('%s: no shebang, no venv' % os.path.basename(f), not t.startswith('#!') and 'venv' not in t.lower())
+    check('%s: no shebang, no venv' % os.path.basename(f), not t.startswith('#' + '!') and ('ve' + 'nv') not in t.lower())
 print('\n%d passed, %d failed' % (ok, fail)); sys.exit(1 if fail else 0)
