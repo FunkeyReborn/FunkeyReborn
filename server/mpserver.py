@@ -42,6 +42,7 @@ class Hub:
         s.users[BOT_ID] = s.bot.user
         s.next_id = max(s.next_id, 1000)
         s.games['12'] = Dominoes(s)
+        s.games['10'] = Trunk(s)
 
     # ------------------------------------------------------------ accounts
     def _load(s):
@@ -330,6 +331,8 @@ class BotSession:
             me.send(xml('u_inr', **a))
             g = s.hub.games.get('12')
             if g: g.bot_joined(me, el.get('bid', ''), el.get('av', ''))
+
+from trunk import Trunk
 
 BONES = [(a, b) for a in range(7) for b in range(a, 7)]       # id = index, double-six set
 

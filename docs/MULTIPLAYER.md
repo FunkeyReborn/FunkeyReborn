@@ -78,3 +78,11 @@ py server/test_launcher_mp.py  # host + join + dedicated server through the laun
 { "server": "local", "password": "", "host": false, "host_name": "My world", "host_password": "", "host_max": 8, "host_port": 7777 }
 ```
 `server`: `local` or `IP:port`. `host: true` opens the game to friends at every start.
+
+## Funkey Trunk shop (Angus' Lab)
+
+The built-in server also answers the Trunk plugin (`server/trunk.py`): the **Angus' Lab** shop (familiars, moods, portal jammers,
+cleaning stations and ~490 furniture items), the loot balance, owned assets and the transaction list. **Everything is free**
+(the balance stays at 99999). Owned familiars and moods are read from your saved profile; jammers and transactions are stored in
+`data/mp/profiles/<name>/trunk.json`. Crib rooms for sale are not available (the list is empty). Guests keep their purchases for the session only.
+Angus Manor itself (Funkeystown) still needs a Keystone, as in the original game.
