@@ -163,7 +163,7 @@ mimetypes.add_type('application/x-shockwave-flash', '.swf')
 
 # ------------------------------------------------------------------ multiplayer (websocket <-> Arkone session)
 HUB = None
-# ------------------------------------------------------------------ multiplayer: host / join (Terraria style)
+# ------------------------------------------------------------------ multiplayer: host / join
 def start_hosting(over=None, bind='0.0.0.0'):
     """open this game to other players on the network; `over` overrides server.json values for this run"""
     if MPS['net']: return MPS['net']
