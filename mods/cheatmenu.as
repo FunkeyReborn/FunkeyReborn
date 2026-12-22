@@ -1091,7 +1091,8 @@ ModAPI.on("frame", function () {
     if (CheatMenu.sideN % 10 != 0) { return; }
     var ok = CheatMenu.hasUser() && _level0.toolBar_mc._visible && _level0.screenMng_mc.screen_array.length > 0;
     if (ok && !CheatMenu.sideBtn) { CheatMenu.buildSideBtn(); }
-    if (CheatMenu.pageIn !== ok) { CheatMenu.pageIn = ok; flash.external.ExternalInterface.call("fk_ingame", ok); }   // the page hides its own button in game
+    var play = CheatMenu.hasUser() && _level0.screenMng_mc.screen_array.length > 0;      // also in full-screen rooms and games, where the tool bar is hidden
+    if (CheatMenu.pageIn !== play) { CheatMenu.pageIn = play; flash.external.ExternalInterface.call("fk_ingame", play); }   // the page hides its own button in game
     if (CheatMenu.sideBtn) {
         CheatMenu.sideBtn._visible = ok;
         CheatMenu.sideBtn._x = 4 - ModAPI.ex;

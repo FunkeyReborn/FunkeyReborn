@@ -31,6 +31,12 @@ Your save stays a local file: it is not synchronised with the server copy in thi
 On somebody else's server a name that has no account there plays as a guest: the lab opens, but guest purchases last for the session only.
 A Funkey name registered in the game's own options keeps working as before.
 
+### Angus Manor and its elevator
+
+The elevator door needs a **keystone**. The original game gives one when you use a familiar together with its matching normal Funkey, and never tells you.
+FunkeyReborn gives one keystone per familiar you own when you enter the manor; without any familiar a message says that you need one (they are sold
+in Angus' Lab). Each keystone lights a button of the elevator and unlocks one of the 8 rooms. Three rooms open once a day, as in the original.
+
 ## Hosting for friends: FunkeyServer
 
 ```

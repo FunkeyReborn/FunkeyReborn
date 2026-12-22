@@ -432,11 +432,54 @@ if (!_global.ModAPI) {
             return r;
         };
     };
+    // ---- Angus Manor: the elevator only opens with a keystone. The game gives one when the player uses a familiar together with the matching normal Funkey,
+    // and never says so (the door just stays shut). Here every familiar the player owns brings its keystone when he enters the manor.
+    ModAPI.keystones = {};
+    ModAPI.keystones.screen = null;
+    ModAPI.keystones.wait = 0;
+    ModAPI.keystones.give = function () {
+        var u = _level0.User;
+        var x = utils.xml.CXMLUtils;                                  // <profile><trunk><familiars><familiar id=""/>
+        var tr = x.findChildByName(u.data_xml, "trunk", true);
+        var t = null;
+        if (tr) { t = x.findChildByName(tr, "familiars", true); }
+        var n = u.getArtefact("keystone").length;
+        var added = 0;
+        var i = 0;
+        while (t && i < t.childNodes.length && n + added < 27) {      // the panel has 27 buttons
+            var id = t.childNodes[i].attributes.id;
+            if (id && u.getArtefact("keystone", id).length == 0) {
+                u.setArtefact("keystone", id, { rid: "", a: "1" });
+                if (u.getStats("keystone", { id: id }) == null) { u.addStats("keystone", { id: id, cnt: 1, used: 0 }); }
+                added++;
+            }
+            i++;
+        }
+        if (added > 0) {
+            u._Trunk.updateActiveObjects();          // the door listens to this
+            ModAPI.log("keystones: +" + added);
+        }
+        return n + added;
+    };
+    ModAPI.keystones.tick = function () {
+        if (!ModAPI.net.inGame()) { return; }
+        var z = _level0.screenMng_mc.getScreenByType("hall");                                              // on foot, through the skyscraper of Funkeystown
+        if (!z || z.oParams.id != "ssl") { z = _level0.screenMng_mc.getScreenByType("zone"); }             // teleported from the mod menu
+        if (!z || !z.oParams || z.oParams.id != "ssl") { ModAPI.keystones.screen = null; return; }
+        if (ModAPI.keystones.screen != z.oParams) { ModAPI.keystones.screen = z.oParams; ModAPI.keystones.wait = 0; }
+        ModAPI.keystones.wait++;
+        if (ModAPI.keystones.wait % 4 != 0) { return; }
+        if (ModAPI.keystones.give() == 0 && ModAPI.keystones.wait == 12) {
+            var m = "Ascenseur d'Angus : il faut un familier (en vente au labo)";
+            if (_global.I18n) { m = I18n.t(m); }
+            _level0.toolBar_mc.showMessage(m);
+        }
+    };
     ModAPI.net.n = 0;
     // ArkOne (the game's connection) is created after the mods are loaded: hook it as soon as it exists
     ModAPI.net.tick = function () {
         ModAPI.net.n++;
-        if (ModAPI.net.n % 15 == 0) { ModAPI.net.patch(); ModAPI.net.autoLogin(); }
+        if (ModAPI.net.n % 15 == 0) { ModAPI.net.patch(); ModAPI.net.autoLogin(); ModAPI.keystones.tick(); }
         var a = _level0.ArkOne;
         if (!a || !a.send2plugin || a.fkHooked) { return; }
         a.fkHooked = true;

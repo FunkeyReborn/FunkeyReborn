@@ -263,3 +263,4 @@ Connecté : @@Connected: @@Conectado: @@Verbunden:
 Hors ligne@@Offline@@Sin conexión@@Offline
 Connexion...@@Connecting...@@Conectando...@@Verbinde...
 Connexion en cours, réessaie dans quelques secondes@@Connecting, try again in a few seconds@@Conectando, inténtalo en unos segundos@@Verbindung läuft, versuch es gleich noch mal
+Ascenseur d'Angus : il faut un familier (en vente au labo)@@Angus' Elevator: you need a familiar (sold in the lab)@@Ascensor de Angus: necesitas un familiar (en el laboratorio)@@Angus' Aufzug: du brauchst einen Vertrauten (im Labor)
