@@ -10,7 +10,7 @@ pushes through its `out` callback.
 
 Accounts (the "unique Funkey name") live in <datadir>/users.json.
 """
-import os, json, re, threading, time, itertools, random
+import os, json, re, threading, time, itertools, random, hashlib, hmac
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import quoteattr
 
@@ -18,6 +18,17 @@ BOT_ID = '1000'
 BOT_NAME = 'FunkeyBot'
 SERVICE_ID = '1'
 PING_SECONDS = '30'
+
+def hash_pw(pw, salt=None):
+    """salted PBKDF2: 'pbkdf2$<salt>$<hash>' (accounts are never stored in clear)"""
+    salt = salt or os.urandom(8).hex()
+    return 'pbkdf2$%s$%s' % (salt, hashlib.pbkdf2_hmac('sha256', pw.encode('utf-8'), salt.encode(), 60000).hex())
+
+def check_pw(stored, pw):
+    if stored.startswith('pbkdf2$'):
+        _, salt, _h = stored.split('$', 2)
+        return hmac.compare_digest(stored, hash_pw(pw, salt))
+    return hmac.compare_digest(stored.encode('utf-8'), pw.encode('utf-8'))     # old accounts saved in clear
 
 def q(v):
     return quoteattr(str(v))
@@ -75,7 +86,7 @@ class Hub:
         with s.lock:
             if s.find_by_name(name): return 1, None
             s.next_id += 1
-            u = {'id': str(s.next_id), 'name': name, 'pw': pw, 'friends': [], 'status': 0}
+            u = {'id': str(s.next_id), 'name': name, 'pw': hash_pw(pw), 'friends': [], 'status': 0}
             u.update(extra)
             s.users[u['id']] = u; s._save()
             return 0, u
@@ -167,12 +178,13 @@ class Session:
         u = s.hub.find_by_name(name)
         if s.hub.policy and not s.hub.policy.login_ok(name, s): code = 5
         elif not u: code = 5
-        elif u.get('pw', '') != pw: code = 4
+        elif not check_pw(u.get('pw', ''), pw): code = 4
         elif s.hub.online(u['id']): code = 1
         else: code = 0
         if code == 0:
             s.user = u; s.guest = False
-            s.send(xml('a_lru', r='0', u=u['id'], n=u['name'], p=u.get('pw', ''), s=SERVICE_ID))
+            if not u.get('pw', '').startswith('pbkdf2$'): u['pw'] = hash_pw(pw); s.hub._save_users()    # upgrade an old account
+            s.send(xml('a_lru', r='0', u=u['id'], n=u['name'], p=pw, s=SERVICE_ID))
             s.hub.log('mp: login', u['name'])
         else:
             s.hub.log('mp: login refused', name, 'code', code)
