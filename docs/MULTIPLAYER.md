@@ -96,5 +96,9 @@ Checked against the community servers: [UBFunkeysServer](https://github.com/Laut
 | 0 Core, 1 Users, 7 Galaxy (profile save/load, leaderboards) | yes |
 | 10 Trunk (Angus' Lab shop) | yes, everything free |
 | 2 Chat: lobbies, crib visits, presence, messages, world sync (`server/chat.py`) | yes, from the Terra protocol notes; not yet checked in the real game |
-| 12 Dominoes | yes, against FunkeyBot |
-| 4 Jongg, 5 Rainbow Shootout / Soccer, 3 Boxing, 6 Billiards, 8, 9 | not implemented (the board setup of Jongg is not documented anywhere; run the launcher with `--mp-debug` to log what the game sends) |
+| 12 Dominoes (Lillytadd Tiles) | yes, against FunkeyBot |
+| Other multiplayer games | not implemented, see below |
+
+The game has 8 multiplayer games in all ([UB Funkeys DB](https://ubfunkeys-db.vercel.app/games)): Lillytadd Tiles (done), **Rock 'Em Sock 'Em Sprocket**, **Bombastic Billiards**, **Jongg Challenge**, **Rainbow Shootout**, **Funkey Fighters**, **Sushi Showdown** and **Rasteroids**. The other 41 games are single-player and never talk to the server (only the score is saved in the profile). Nobody has documented the board setup of the remaining seven; run the launcher with `--mp-debug` to log what the game sends.
+
+Chat rooms in the game: Rom Nexus (Laputta Station), U.F.U.N.K. Studios and Gabby Abbey (Funkeystown), Rewind Roost (Funkiki Island).
