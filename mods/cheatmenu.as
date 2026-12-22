@@ -25,8 +25,8 @@ CheatMenu.applyPrefs = function () {
 CheatMenu.ids = "@IDS@".split(",");
 CheatMenu.amount = 100;      // x1000 (restored from the saved settings below)
 CheatMenu.toastT = 0;
-CheatMenu.names = ["Triche", "Funkeys", "Mondes", "Boutiques", "Actions", "Graphismes", "Ambiance", "Météo", "Confort", "Maisons", "Mods", "Journal", "Saisons"];
-CheatMenu.sub = ["Argent, noix de coco et objets", "Changer de Funkey en jeu", "Choisis où te téléporter", "Ouvre la boutique de n'importe quel PNJ", "Laver le Funkey", "Rendu, netteté et affichage", "Cycle jour / nuit", "Pluie, neige, orage et brouillard", "Chronomètre et raccourcis", "Plusieurs maisons (crib) par profil", "Mods chargés et raccourcis", "Derniers messages du jeu (diagnostic)", "Saisons et événements"];
+CheatMenu.names = ["Triche", "Funkeys", "Mondes", "Boutiques", "Actions", "Graphismes", "Ambiance", "Météo", "Confort", "Maisons", "Mods", "Journal", "Saisons", "En ligne"];
+CheatMenu.sub = ["Argent, noix de coco et objets", "Changer de Funkey en jeu", "Choisis où te téléporter", "Ouvre la boutique de n'importe quel PNJ", "Laver le Funkey", "Rendu, netteté et affichage", "Cycle jour / nuit", "Pluie, neige, orage et brouillard", "Chronomètre et raccourcis", "Plusieurs maisons (crib) par profil", "Mods chargés et raccourcis", "Derniers messages du jeu (diagnostic)", "Saisons et événements", "Serveur, amis et labo d'Angus"];
 CheatMenu.fk = "@FKG@".split(";");
 CheatMenu.fkPending = [];
 CheatMenu.fkQuery = "";
@@ -110,6 +110,7 @@ CheatMenu.hasUser = function () {
 };
 CheatMenu.refresh = function () {
     if (!CheatMenu.win) { return; }
+    CheatMenu.onRefresh();
     CheatMenu.footDot.clear();
     if (CheatMenu.hasUser()) {
         UI.dot(CheatMenu.footDot, 13, 24, 4, UI.C.ok, 100);
@@ -132,7 +133,7 @@ CheatMenu.refresh = function () {
 };
 CheatMenu.tab = function (i) {
     var k = 0;
-    while (k < 13) {
+    while (k < CheatMenu.pages.length) {
         CheatMenu.pages[k]._visible = (k == i);
         CheatMenu.tabs[k].active = (k == i);
         CheatMenu.tabs[k].dirty = true;
@@ -160,7 +161,7 @@ CheatMenu.find = function (q) {
     }
     if (q == "") { return; }
     var k = 0;
-    while (k < 13) {
+    while (k < CheatMenu.pages.length) {
         var rows = CheatMenu.rows[k];
         var j = 0;
         while (j < rows.length) {
@@ -427,11 +428,11 @@ CheatMenu.build = function () {
     UI.label(sd, "nav", 20, 76, 150, CheatMenu.tr("MENU"), 10, UI.C.muted, true, "left");
     CheatMenu.tabs = [];
     CheatMenu.pages = [];
-    CheatMenu.rows = [[], [], [], [], [], [], [], [], [], [], [], [], []];
-    var icons = ["coin", "bolt", "arrow", "box", "nut", "monitor", "sun", "swap", "check", "box", "gear", "search", "sun"];
+    CheatMenu.rows = [[], [], [], [], [], [], [], [], [], [], [], [], [], []];
+    var icons = ["coin", "bolt", "arrow", "box", "nut", "monitor", "sun", "swap", "check", "box", "gear", "search", "sun", "globe"];
     var i = 0;
-    while (i < 13) {
-        var t = UI.button(sd, "tab" + i, 10, 94 + i * 29, 170, 26, CheatMenu.tr(CheatMenu.names[i]), function () { CheatMenu.tab(this.index); }, "tab");
+    while (i < 14) {
+        var t = UI.button(sd, "tab" + i, 10, 94 + i * 27, 170, 26, CheatMenu.tr(CheatMenu.names[i]), function () { CheatMenu.tab(this.index); }, "tab");
         t.index = i;
         t.icon = icons[i];
         t.dirty = true;
@@ -846,6 +847,33 @@ CheatMenu.build = function () {
         CheatMenu.seNow();
     }
 
+    // ================= page 13 : EN LIGNE =================
+    p = CheatMenu.pages[13];
+    R = CheatMenu.rows[13];
+    var o1 = UI.group(p, "o1", 0, 0, 462, CheatMenu.tr("SERVEUR"));
+    r = o1.row(CheatMenu.tr("Serveur actuel"), CheatMenu.tr("Le serveur local est intégré au jeu"), "serveur server local en ligne online multijoueur multiplayer");
+    CheatMenu.onSrv = UI.label(r, "v", 228, 9, 220, "", 13, UI.C.accent2, true, "right");
+    R.push(r);
+    r = o1.row(CheatMenu.tr("Connexion"), CheatMenu.tr("Automatique, avec le nom de ton profil"), "connexion compte login connecte");
+    CheatMenu.onSt = UI.label(r, "v", 228, 9, 220, "", 13, UI.C.text, true, "right");
+    R.push(r);
+    r = o1.row(CheatMenu.tr("Rejoindre un serveur"), CheatMenu.tr("Celui d'un ami ou de la communauté"), "rejoindre serveur join ami");
+    CheatMenu.onJoin = CheatMenu.btn(r, "jn", 346, 100, CheatMenu.tr("Rejoindre"), function () { CheatMenu.pageCall("fk_mp_open"); }, "secondary");
+    R.push(r);
+    r = o1.row(CheatMenu.tr("Revenir au serveur local"), CheatMenu.tr("Recharge le jeu"), "local serveur quitter revenir");
+    CheatMenu.onLocal = CheatMenu.btn(r, "lo", 346, 100, CheatMenu.tr("Local"), function () {
+        if (CheatMenu.onMode() == "local") { CheatMenu.toast(CheatMenu.tr("Tu es déjà sur le serveur local"), UI.C.muted); }
+        else { CheatMenu.pageCall("fk_mp_local"); }
+    }, "secondary");
+    R.push(r);
+    o1.finish();
+    var o2 = UI.group(p, "o2", 0, 222, 462, CheatMenu.tr("ACCÈS RAPIDE"));
+    r = o2.row(CheatMenu.tr("Labo d'Angus"), CheatMenu.tr("Boutique de loot, sans inscription"), "labo angus lab loot trunk");
+    CheatMenu.btn(r, "lb", 346, 100, CheatMenu.tr("Ouvrir"), function () { CheatMenu.openLab(); }, "secondary");
+    R.push(r);
+    o2.finish();
+    CheatMenu.onRefresh();
+
     // fps counter
     var fb = ModAPI.newClip(ModAPI.top, "fpsbox", 8, 8);
     UI.fill(fb, 0, 0, 74, 22, 7, 0x000000, 70);
@@ -869,6 +897,41 @@ CheatMenu.build = function () {
 
     CheatMenu.tab(0);
     CheatMenu.refresh();
+};
+
+// ---- En ligne (server, connection) page.  The page that runs Ruffle answers these calls; elsewhere they return nothing.
+CheatMenu.pageCall = function (fn) {
+    var v = flash.external.ExternalInterface.call(fn);
+    if (v == undefined || v == null) { return ""; }
+    return "" + v;
+};
+// "local", or the address of the server that was joined
+CheatMenu.onMode = function () {
+    var m = CheatMenu.pageCall("fk_mp_mode");
+    if (m == "" || m == "null" || m == "undefined") { return "local"; }
+    return m;
+};
+CheatMenu.onRefresh = function () {
+    if (!CheatMenu.onSrv) { return; }
+    var m = CheatMenu.onMode();
+    if (m == "local") { CheatMenu.onSrv.text = CheatMenu.tr("Local"); } else { CheatMenu.onSrv.text = m; }
+    if (ModAPI.net.logged()) { CheatMenu.onSt.text = CheatMenu.tr("Connecté : ") + ModAPI.net.user().login; CheatMenu.onSt.textColor = UI.C.ok; }
+    else if (!CheatMenu.hasUser()) { CheatMenu.onSt.text = CheatMenu.tr("Entre d'abord dans la partie"); CheatMenu.onSt.textColor = UI.C.muted; }
+    else if (ModAPI.net.tries >= 6 || !ModAPI.net.store("server_enabled")) { CheatMenu.onSt.text = CheatMenu.tr("Hors ligne"); CheatMenu.onSt.textColor = UI.C.bad; }
+    else { CheatMenu.onSt.text = CheatMenu.tr("Connexion..."); CheatMenu.onSt.textColor = UI.C.muted; }
+};
+CheatMenu.openLab = function () {
+    if (!ModAPI.net.inGame()) { CheatMenu.toast(CheatMenu.tr("Entre d'abord dans la partie"), UI.C.bad); return; }
+    if (!ModAPI.net.logged()) { CheatMenu.toast(CheatMenu.tr("Connexion en cours, réessaie dans quelques secondes"), UI.C.bad); return; }
+    var pm = _level0.popupMng_mc;
+    if (pm.getPopupByType("wizard_lab") != null) { return; }
+    if (CheatMenu.win.opened) { CheatMenu.win.toggle(); }
+    pm.openSmartPopup("wizard_lab", null);
+};
+CheatMenu.openOnline = function () {
+    if (!CheatMenu.win || !CheatMenu.win.opened) { CheatMenu.toggle(); CheatMenu.tab(13); return; }
+    if (CheatMenu.cur == 13) { CheatMenu.toggle(); return; }
+    CheatMenu.tab(13);
 };
 
 // ---- Maisons (several cribs) page
@@ -1013,16 +1076,33 @@ CheatMenu.buildSideBtn = function () {
     lg.raw._xscale = 100;
     CheatMenu.sideBtn = b;
     ModAPI.capture(b);
+    // second button: online page, with a dot that shows the connection
+    var o = UI.button(ModAPI.top, "fkonline", 4 - ModAPI.ex, 456, 40, 40, "", function () { CheatMenu.openOnline(); }, "secondary");
+    var gl = ModAPI.newClip(o, "gl", 0, 0);
+    UI.icon(gl, "globe", 20, 20, 10, 0xFFFFFF);
+    o.st = ModAPI.newClip(o, "st", 0, 0);
+    CheatMenu.netBtn = o;
+    ModAPI.capture(o);
 };
 CheatMenu.sideN = 0;
+CheatMenu.netBtn = null;
 ModAPI.on("frame", function () {
     CheatMenu.sideN++;
     if (CheatMenu.sideN % 10 != 0) { return; }
     var ok = CheatMenu.hasUser() && _level0.toolBar_mc._visible && _level0.screenMng_mc.screen_array.length > 0;
     if (ok && !CheatMenu.sideBtn) { CheatMenu.buildSideBtn(); }
+    if (CheatMenu.pageIn !== ok) { CheatMenu.pageIn = ok; flash.external.ExternalInterface.call("fk_ingame", ok); }   // the page hides its own button in game
     if (CheatMenu.sideBtn) {
         CheatMenu.sideBtn._visible = ok;
         CheatMenu.sideBtn._x = 4 - ModAPI.ex;
+        CheatMenu.netBtn._visible = ok;
+        CheatMenu.netBtn._x = 4 - ModAPI.ex;
+        var on = ModAPI.net.logged() ? 1 : 0;
+        if (CheatMenu.netBtn.on !== on) {
+            CheatMenu.netBtn.on = on;
+            CheatMenu.netBtn.st.clear();
+            UI.dot(CheatMenu.netBtn.st, 31, 31, 4, on ? UI.C.ok : UI.C.muted, 100);
+        }
     }
 });
 ModAPI.on("lang", CheatMenu.rebuild);
@@ -1047,7 +1127,7 @@ ModAPI.on("frame", function () {
         if (CheatMenu.fpsTf) { CheatMenu.fpsTf.text = CheatMenu.fps + CheatMenu.tr(" fps"); }
     }
 });
-ModAPI.register({ name: "cheatmenu", version: "3.3" });
+ModAPI.register({ name: "cheatmenu", version: "3.4" });
 CheatMenu.amount = CheatMenu.pget("amt", 100);
 ModAPI.on("ready", CheatMenu.applyPrefs);
 CheatMenu.applyPrefs();

@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>U.B. Funkeys</title><link rel="icon" type="image/png" href="/icon.png">
-<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#c{width:100vw;height:100vh}#msg{position:fixed;left:0;right:0;top:40%;text-align:center;color:#9ab;font:16px sans-serif}#mpb{position:fixed;right:8px;top:8px;z-index:20;width:34px;height:34px;border-radius:50%;border:2px solid #fffa;background:#1b2a4acc;color:#fff;font:18px/30px sans-serif;text-align:center;cursor:pointer;opacity:.35;transition:opacity .2s}#mpb:hover,#mpb.on{opacity:1}#mpb.err{background:#b3261e}#mpb.host{background:#1e7a2e}
-#mpo{position:fixed;inset:0;z-index:30;background:#000a;display:none;align-items:center;justify-content:center}#mpo iframe{width:min(760px,96vw);height:min(640px,94vh);border:0;border-radius:22px;background:#fff}</style>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#c{width:100vw;height:100vh}#msg{position:fixed;left:0;right:0;top:40%;text-align:center;color:#9ab;font:16px sans-serif}#mpb{position:fixed;right:12px;bottom:12px;z-index:20;display:flex;align-items:center;gap:7px;padding:7px 13px 7px 10px;border:3px solid #7a4e22;border-radius:18px;background:#f7e9c4;color:#5a3814;font:700 13px "Segoe UI",system-ui,sans-serif;cursor:pointer;user-select:none}#mpb:hover{background:#fff6dc}#mpb.err{border-color:#b3261e;color:#b3261e}
+#mpo{position:fixed;inset:0;z-index:30;background:#000a;display:none;align-items:center;justify-content:center}#mpo iframe{width:min(760px,96vw);height:min(640px,94vh);border:0;background:transparent}</style>
 <script>
 window.RufflePlayer = window.RufflePlayer || {};
 window.RufflePlayer.config = { publicPath: "/__ruffle/", autoplay: "on", allowScriptAccess: true, unmuteOverlay: "hidden",
@@ -9,7 +9,7 @@ window.RufflePlayer.config = { publicPath: "/__ruffle/", autoplay: "on", allowSc
   socketProxy: __MP__ ? [{ host: "a1.mattel.com", port: 80, proxyUrl: "ws://" + location.host + "/ws" }] : [] };
 </script>
 <script src="/__ruffle/ruffle.js"></script></head>
-<body><div id="mpb" title="Multiplayer (F9)">&#127760;</div><div id="mpo"><iframe id="mpf"></iframe></div><div id="c"></div><pre id="perf" style="display:none;position:fixed;left:6px;top:6px;margin:0;padding:4px 7px;background:#000b;color:#7f7;font:12px monospace;z-index:9;pointer-events:none"></pre><div id="msg">Chargement…</div>
+<body><div id="mpb" title="F9"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg><span></span></div><div id="mpo"><iframe id="mpf"></iframe></div><div id="c"></div><pre id="perf" style="display:none;position:fixed;left:6px;top:6px;margin:0;padding:4px 7px;background:#000b;color:#7f7;font:12px monospace;z-index:9;pointer-events:none"></pre><div id="msg">Chargement…</div>
 <script>
 window.addEventListener("load", () => {
   const r = window.RufflePlayer.newest(), p = r.createPlayer(), box = document.getElementById("c");
@@ -45,14 +45,22 @@ window.addEventListener("load", () => {
     const x = Math.round((e.clientX - b.left - (b.width - 800 * s) / 2) / s), y = Math.round((e.clientY - b.top - (b.height - 600 * s) / 2) / s);
     deliver('<rightclick x="' + x + '" y="' + y + '" />');
   });
-  (function(){ var b = document.getElementById("mpb"), o = document.getElementById("mpo"), f = document.getElementById("mpf");
-    function openp(){ f.src = "/menu?embed=1"; o.style.display = "flex"; b.classList.add("on"); }
-    function closep(){ o.style.display = "none"; b.classList.remove("on"); f.src = "about:blank"; }
-    b.onclick = function(){ o.style.display === "flex" ? closep() : openp(); };
-    o.onclick = function(e){ if (e.target === o) closep(); };
-    window.addEventListener("keydown", function(e){ if (e.key === "F9") { e.preventDefault(); b.onclick(); } else if (e.key === "Escape" && o.style.display === "flex") closep(); });
-    window.addEventListener("message", function(e){ if (e.data === "fk-close") closep(); if (e.data === "fk-reload") location.reload(); });
-    function st(){ fetch("/__mp/status").then(function(r){ return r.json(); }).then(function(d){ b.className = (o.style.display === "flex" ? "on " : "") + (d.error ? "err" : d.mode === "host" ? "host" : ""); b.title = "Multiplayer (F9) - " + (d.mode === "join" ? "online server" : d.mode === "host" ? "hosting" : "local server") + (d.error ? " - unavailable: " + d.error : ""); }).catch(function(){}); }
+  // ---- server panel. In game it is opened from the mod menu (F8 > Online, or the globe on the left); the pill is only shown on the title screen.
+  (function(){ const b = document.getElementById("mpb"), o = document.getElementById("mpo"), f = document.getElementById("mpf"); let mode = "local", err = "";
+    const W = { en: ["Local server", "Server: ", "unavailable, using the local server"], fr: ["Serveur local", "Serveur : ", "indisponible, serveur local utilisé"], es: ["Servidor local", "Servidor: ", "no disponible, se usa el local"], de: ["Lokaler Server", "Server: ", "nicht erreichbar, lokaler Server aktiv"] };
+    const w = W[(navigator.language || "en").slice(0, 2)] || W.en;
+    function openp(tab){ f.src = "/menu?embed=1" + (tab === "join" ? "&tab=join" : ""); o.style.display = "flex"; }
+    function closep(){ o.style.display = "none"; f.src = "about:blank"; p.focus(); }
+    function flip(){ o.style.display === "flex" ? closep() : openp(); }
+    b.onclick = flip; o.onclick = e => { if (e.target === o) closep(); };
+    window.fk_mp_open = () => { setTimeout(() => openp("join"), 0); return "ok"; };
+    window.fk_mp_mode = () => mode;
+    window.fk_mp_local = () => { fetch("/__mp/single", { method: "POST", body: "{}" }).then(() => location.reload()); return "ok"; };
+    window.fk_ingame = on => { b.style.display = on ? "none" : ""; return "ok"; };
+    window.addEventListener("keydown", e => { if (e.key === "F9" && !e.shiftKey) { e.preventDefault(); flip(); } else if (e.key === "Escape" && o.style.display === "flex") closep(); });
+    window.addEventListener("message", e => { if (e.data === "fk-close") closep(); if (e.data === "fk-reload") location.reload(); });
+    function st(){ fetch("/__mp/status").then(r => r.json()).then(d => { mode = d.mode === "join" ? d.join.host + ":" + d.join.port : "local"; err = d.error || "";
+      b.className = err ? "err" : ""; b.lastChild.textContent = mode === "local" ? w[0] : w[1] + mode; b.title = "F9" + (err ? " - " + w[2] : ""); }).catch(() => {}); }
     st(); setInterval(st, 5000); })();
   setInterval(() => { fetch("/__ping", { method: "POST", body: "{}" }).catch(() => {}); }, 2000);
 
@@ -62,7 +70,7 @@ window.addEventListener("load", () => {
       console[k] = function () { o.apply(null, arguments);
         try { const m = Array.prototype.map.call(arguments, x => String(x)).join(" ").slice(0, 300); if (seen[m] || n > 300) return; seen[m] = 1; n++;
           fetch("/__host", { method: "POST", body: JSON.stringify({ cmd: "perf", args: "[" + k + "] " + m }) }); } catch (e) {} }; }); })();
-  // ---- perf: F9 shows fps + GPU; a summary goes to launcher.log every 5 s
+  // ---- perf: Shift+F9 shows fps + GPU; a summary goes to launcher.log every 5 s
   let gpu = "?";
   try { const g = document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl");
     const e = g.getExtension("WEBGL_debug_renderer_info"); gpu = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER); } catch (e) {}
@@ -80,7 +88,7 @@ window.addEventListener("load", () => {
   let hist = [];
   setInterval(() => { if (window.__perf) { hist.push(window.__perf.fps); if (hist.length >= 5) { const a = hist.reduce((x, y) => x + y, 0) / hist.length;
     fetch("/__host", { method: "POST", body: JSON.stringify({ cmd: "perf", args: "fps moyen " + a.toFixed(1) + " min " + Math.min(...hist) + " max " + Math.max(...hist) }) }); hist = []; } } }, 1000);
-  window.addEventListener("keydown", e => { if (e.key === "F9") { shown = !shown; pe.style.display = shown ? "block" : "none"; e.preventDefault(); } });
+  window.addEventListener("keydown", e => { if (e.key === "F9" && e.shiftKey) { shown = !shown; pe.style.display = shown ? "block" : "none"; e.preventDefault(); } });
   p.load({ url: "/Main.swf" });
   setTimeout(() => { document.getElementById("msg").remove(); p.focus(); }, 3000);
   window.addEventListener("focus", () => p.focus());

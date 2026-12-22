@@ -6,7 +6,11 @@ FunkeyReborn**: use [FunkeyServer](https://github.com/FunkeyReborn/FunkeyServer)
 
 ## Quick start
 
-Just start the game (`FunkeyReborn.exe`). To join a server, click the small globe button in the top-right corner of the game window (or press **F9**):
+Just start the game (`FunkeyReborn.exe`) and pick your profile: you are logged in on the local server automatically, with your profile name.
+There is nothing to register, and the "unique Funkey name" question is skipped.
+
+In game, the **globe button** on the left (its dot is green when you are connected) or **F8 > Online** shows the server and the connection, and opens
+Angus' Lab. **Join** there, the button on the title screen, or **F9** open the server panel:
 
 | Tab | What it does |
 |---|---|
@@ -14,15 +18,18 @@ Just start the game (`FunkeyReborn.exe`). To join a server, click the small glob
 | **Join a server** | pick a server found on your network, or type `IP:port` and the password |
 
 The choice is saved in `data/mp/connect.json` and used at the next start. If the saved server cannot be reached the game falls back to
-the local server (the globe turns red) and keeps your choice.
+the local server (the title screen button turns red) and keeps your choice.
 
 Command line (optional): `--join IP[:port]` and `--password PW` join straight away, `--menu` opens the panel first.
 
 ## Angus' Lab and the other online screens
 
-The original game opens Angus' Lab only for a registered, logged-in player. FunkeyReborn treats your session on the server as a registered
-player once the login succeeds, so the lab works without creating an account. Guest purchases are kept for the session only; with an account
-(created in the game's own registration screen) they are saved.
+The original game only tests the server with a guest login and disconnects at once; Angus' Lab, chat and friends then ask to register. FunkeyReborn
+logs the player in once the profile is loaded (`ModAPI.net.autoLogin` in `core/src/core.as`). The built-in server creates the account from the profile name.
+Your save stays a local file: it is not synchronised with the server copy in this mode.
+
+On somebody else's server a name that has no account there plays as a guest: the lab opens, but guest purchases last for the session only.
+A Funkey name registered in the game's own options keeps working as before.
 
 ## Hosting for friends: FunkeyServer
 

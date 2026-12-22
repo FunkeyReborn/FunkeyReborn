@@ -245,6 +245,7 @@ def console_loop(net):
 def make_hub():
     """the multiplayer hub + the server plugins: FunkeyReborn\\server_plugins, FunkeyReborn\\mods\\*\\server and Mods\\*\\server"""
     hub = mpserver.Hub(os.path.join(GAME, 'data', 'mp'), log=log, debug=MPDEBUG)
+    hub.auto_register = not (DEDICATED or MPHOST)     # the built-in local server never asks for a registration
     fk = os.path.join(HERE, '..'); folders = [os.path.join(fk, 'server_plugins')]
     for base in (os.path.join(fk, 'mods'), os.path.join(GAME, 'Mods')):
         if os.path.isdir(base): folders += [os.path.join(base, d, 'server') for d in sorted(os.listdir(base))]

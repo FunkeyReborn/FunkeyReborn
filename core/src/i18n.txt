@@ -242,3 +242,24 @@ Brouillard@@Fog@@Niebla@@Nebel
 Auto@@Auto@@Auto@@Auto
 Cendres@@Ashes@@Cenizas@@Asche
 Volcan@@Volcano@@Volcán@@Vulkan
+En ligne@@Online@@En línea@@Online
+Serveur, amis et labo d'Angus@@Server, friends and Angus' Lab@@Servidor, amigos y laboratorio de Angus@@Server, Freunde und Angus' Labor
+SERVEUR@@SERVER@@SERVIDOR@@SERVER
+Serveur actuel@@Current server@@Servidor actual@@Aktueller Server
+Le serveur local est intégré au jeu@@The local server is built into the game@@El servidor local va incluido en el juego@@Der lokale Server ist im Spiel enthalten
+Connexion@@Connection@@Conexión@@Verbindung
+Automatique, avec le nom de ton profil@@Automatic, with your profile name@@Automática, con el nombre de tu perfil@@Automatisch, mit deinem Profilnamen
+Rejoindre un serveur@@Join a server@@Unirse a un servidor@@Einem Server beitreten
+Celui d'un ami ou de la communauté@@A friend's or a community one@@El de un amigo o de la comunidad@@Von Freunden oder der Community
+Rejoindre@@Join@@Unirse@@Beitreten
+Revenir au serveur local@@Back to the local server@@Volver al servidor local@@Zurück zum lokalen Server
+Recharge le jeu@@Reloads the game@@Recarga el juego@@Lädt das Spiel neu
+Local@@Local@@Local@@Lokal
+Tu es déjà sur le serveur local@@You are already on the local server@@Ya estás en el servidor local@@Du bist schon auf dem lokalen Server
+ACCÈS RAPIDE@@QUICK ACCESS@@ACCESO RÁPIDO@@SCHNELLZUGRIFF
+Labo d'Angus@@Angus' Lab@@Laboratorio de Angus@@Angus' Labor
+Boutique de loot, sans inscription@@Loot shop, no registration@@Tienda de loot, sin registro@@Loot-Shop, ohne Registrierung
+Connecté : @@Connected: @@Conectado: @@Verbunden: 
+Hors ligne@@Offline@@Sin conexión@@Offline
+Connexion...@@Connecting...@@Conectando...@@Verbinde...
+Connexion en cours, réessaie dans quelques secondes@@Connecting, try again in a few seconds@@Conectando, inténtalo en unos segundos@@Verbindung läuft, versuch es gleich noch mal

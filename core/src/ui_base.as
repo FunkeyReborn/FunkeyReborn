@@ -116,6 +116,12 @@ if (!_global.UI) {
             }
             UI.circle(mc, cx, cy, s * 0.78);
         }
+        if (kind == "globe") {
+            UI.circle(mc, cx, cy, s);
+            mc.moveTo(cx - s, cy); mc.lineTo(cx + s, cy);
+            mc.moveTo(cx, cy - s); mc.curveTo(cx - s * 1.1, cy, cx, cy + s);
+            mc.moveTo(cx, cy - s); mc.curveTo(cx + s * 1.1, cy, cx, cy + s);
+        }
         if (kind == "cross") {
             mc.moveTo(cx - s, cy - s); mc.lineTo(cx + s, cy + s);
             mc.moveTo(cx + s, cy - s); mc.lineTo(cx - s, cy + s);

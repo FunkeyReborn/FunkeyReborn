@@ -333,27 +333,118 @@ if (!_global.ModAPI) {
         var i = 0;
         while (i < l.length) { l[i](node, p[1]); i++; }
     };
+    // ---- automatic login: the player is online on the current server (the built-in local one by default) without any registration.
+    // On its own the game only tests the server with a guest login and disconnects at once; the online screens (Angus' Lab, chat, friends,
+    // multiplayer games) then ask to register a unique name. Here the profile name is used as the account; the login steps are the game's own (popup_login).
+    ModAPI.net.auto = false;         // true: this session was opened by autoLogin (not by a registered account)
+    ModAPI.net.next = 0;
+    ModAPI.net.tries = 0;
+    ModAPI.net.asGuest = false;
+    ModAPI.net.store = function (k) { return utils.storages.CStaticStorage.getData(k); };
+    ModAPI.net.user = function () {
+        var a = _level0.ArkOne;
+        if (!a) { return null; }
+        return a.oUser;
+    };
+    ModAPI.net.logged = function () {
+        var u = ModAPI.net.user();
+        return (u && u.logged) ? true : false;
+    };
+    ModAPI.net.inGame = function () {
+        return (_level0.User && _level0.User.data_xml && _level0.toolBar_mc._visible && _level0.screenMng_mc.screen_array.length > 0) ? true : false;
+    };
+    ModAPI.net.onLogin = function (doc) {
+        var a = _level0.ArkOne;
+        var code = "" + doc.attributes.r;
+        ModAPI.log("net: login answer " + code + " as " + doc.attributes.n);
+        if (code != "0") {
+            // 1: the previous connection of this name is still closing, try again.  Else the name is taken or unknown on that server: play there as a guest
+            ModAPI.net.auto = false;
+            if (code != "1" || ModAPI.net.tries >= 3) { ModAPI.net.asGuest = true; }
+            ModAPI.net.next = getTimer() + 2000;
+            return;
+        }
+        ModAPI.net.auto = true;
+        ModAPI.net.tries = 0;
+        a.oUser.guest = 0;
+        a.onAnotherLogin = _level0.onAnotherLogin;
+        _level0.createUserPlugin();
+        _level0.UserPlugin.sendBuddyListRequest();
+        var tb = _level0.toolBar_mc;
+        tb.chatMng_mc.setStatus(tb.chatMng_mc.getStatus());
+        tb.online_mc._visible = true;
+        tb.initChatBtn();
+        ModAPI.emit("login", a.oUser.login);
+    };
+    ModAPI.net.autoLogin = function () {
+        var a = _level0.ArkOne;
+        if (!a || !a.oUser || a.oUser.logged || !ModAPI.net.inGame()) { return; }
+        if (!ModAPI.net.store("server_enabled") || getTimer() < ModAPI.net.next || ModAPI.net.tries >= 6) { return; }
+        ModAPI.net.tries++;
+        ModAPI.net.next = getTimer() + 8000;
+        a.onUserLogin = ModAPI.net.onLogin;
+        if (ModAPI.net.asGuest) { _level0.connectArkone({ guest: 1 }); }
+        else { _level0.connectArkone({ login: "" + _level0.User.sName, password: "local", guest: 0 }); }
+    };
+    // While autoLogin is in charge the profile stays a purely local save: the game must not synchronise it with the server copy.
+    ModAPI.net.localSave = function (obj, name) {
+        var orig = obj[name];
+        if (!orig) { return; }
+        obj[name] = function (x, y, z) {
+            var u = ModAPI.net.user();
+            var hide = ModAPI.net.auto && u && u.guest == 0;
+            if (hide) { u.guest = 1; }
+            var r = orig.call(this, x, y, z);
+            if (hide) { u.guest = 0; }
+            return r;
+        };
+    };
+    ModAPI.net.patch = function () {
+        var cu = _global.CUser.prototype;
+        if (ModAPI.net.patched || !cu || !cu.checkProfileUser || !_level0.userLogout || !_level0.popupMng_mc.openSmartPopup) { return; }
+        ModAPI.net.patched = true;
+        ModAPI.net.localSave(cu, "checkProfileUser");
+        ModAPI.net.localSave(_level0, "userLogout");
+        var reg = cu.hasWebRegistration;
+        cu.hasWebRegistration = function () {
+            if (ModAPI.net.auto && ModAPI.net.logged()) { return true; }
+            return reg.call(this);
+        };
+        // "Would you like to create a unique Funkey name?" at every login: answer "no" at once (registering stays possible from the options)
+        var pm = _level0.popupMng_mc;
+        var osp = pm.openSmartPopup;
+        pm.openSmartPopup = function (type, params) {
+            var ce = params.closeEvent;
+            if (type == "web_registration" && ce.method == "localLogin") {
+                ce.owner.localLogin(ce.args[0]);
+                return null;
+            }
+            if (type == "web_registration" && ce.method == "openSmartPopup") { return osp.call(this, ce.args[0], ce.args[1]); }   // "create player": same question
+            return osp.call(this, type, params);
+        };
+        var out = _level0.forceUserLogout;
+        _level0.forceUserLogout = function () {
+            var r = out.call(this);
+            ModAPI.net.auto = false;
+            ModAPI.net.asGuest = false;
+            ModAPI.net.tries = 0;
+            ModAPI.net.next = getTimer() + 1500;
+            return r;
+        };
+    };
+    ModAPI.net.n = 0;
     // ArkOne (the game's connection) is created after the mods are loaded: hook it as soon as it exists
     ModAPI.net.tick = function () {
-        if (ModAPI.net.hooked) { return; }
+        ModAPI.net.n++;
+        if (ModAPI.net.n % 15 == 0) { ModAPI.net.patch(); ModAPI.net.autoLogin(); }
         var a = _level0.ArkOne;
-        if (!a || !a.send2plugin) { return; }
+        if (!a || !a.send2plugin || a.fkHooked) { return; }
+        a.fkHooked = true;
         ModAPI.net.hooked = true;
         var orig = a.send2plugin;
         a.send2plugin = function (handler, doc) {
             ModAPI.net.incoming(handler, doc);
             return orig.call(this, handler, doc);
-        };
-        // The game only opens Angus' Lab (and a few other online screens) for a registered, logged-in player: guest == 0.
-        // Everybody plays on a server that hands out guest sessions, so once a guest login succeeds the player counts as registered.
-        // The server accepts a later re-login with the same guest name, so nothing else changes.
-        var oacc = a.accept;
-        a.accept = function (doc) {
-            var r = oacc.call(this, doc);
-            if ((doc.nodeName == "a_lgu" || doc.nodeName == "a_lru") && doc.attributes.r == "0" && this.oUser.guest == 1) {
-                this.oUser.guest = 0;
-            }
-            return r;
         };
         ModAPI.emit("net");
     };
