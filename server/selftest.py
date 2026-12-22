@@ -1,0 +1,100 @@
+"""Self test of the multiplayer server: py selftest.py   (starts a throw-away server on free ports, no game needed)"""
+import os, sys, socket, tempfile, time, json, shutil
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mpserver, mpnet
+
+ok = fail = 0
+def check(name, cond, extra=''):
+    global ok, fail
+    if cond: ok += 1; print('  ok  ', name)
+    else: fail += 1; print('  FAIL', name, extra)
+
+class Client:
+    def __init__(s, sock): s.s = sock; s.buf = b''; s.s.settimeout(2.5)
+    def send(s, xml): s.s.sendall(xml.encode() + b'\0')
+    def recv(s, n=1, timeout=2.5):
+        out = []; end = time.time() + timeout
+        while len(out) < n and time.time() < end:
+            while b'\0' in s.buf and len(out) < n:
+                m, s.buf = s.buf.split(b'\0', 1); out.append(m.decode())
+            if len(out) >= n: break
+            try:
+                d = s.s.recv(4096)
+                if not d: break
+                s.buf += d
+            except socket.timeout: break
+            except OSError: break
+        return out
+    def closed(s, timeout=2.0):
+        end = time.time() + timeout
+        while time.time() < end:
+            try:
+                d = s.s.recv(4096)
+                if d == b'': return True
+            except socket.timeout: continue
+            except OSError: return True
+        return False
+
+d = tempfile.mkdtemp()
+logs = []
+hub = mpserver.Hub(os.path.join(d, 'mp'), log=lambda *a: logs.append(' '.join(map(str, a))))
+cfg = mpnet.ServerConfig(os.path.join(d, 'mp', 'server.json'))
+cfg['port'] = 0; cfg['name'] = 'Test'; cfg['password'] = 'sesame'; cfg['max_players'] = 3
+net = mpnet.NetServer(hub, cfg, log=lambda *a: logs.append(' '.join(map(str, a))), bind='127.0.0.1').start()
+P = net.port
+try:
+    print('handshake')
+    _, info = mpnet.connect('127.0.0.1', P, query=True)
+    check('query answers without password', info['name'] == 'Test' and info['password'] is True and info['max'] == 3)
+    try: mpnet.connect('127.0.0.1', P, 'nope'); check('wrong password refused', False)
+    except mpnet.JoinError as e: check('wrong password refused', e.reason == 'password')
+    r = socket.create_connection(('127.0.0.1', P)); r.sendall(b'GET / HTTP/1.1\r\n\r\n'); check('garbage refused', r.recv(64).startswith(b'ERR')); r.close()
+    r = socket.create_connection(('127.0.0.1', P)); r.sendall(b'FKR1 {"v":99}\n'); check('protocol version refused', r.recv(64).startswith(b'ERR version')); r.close()
+
+    print('accounts over the network')
+    sa, _ = mpnet.connect('127.0.0.1', P, 'sesame'); A = Client(sa)
+    sb, _ = mpnet.connect('127.0.0.1', P, 'sesame'); B = Client(sb)
+    A.send('<u_reg l="Alice" p="pw" sq="q" a="a"/>'); check('register Alice', 'r="0"' in (A.recv() or [''])[0])
+    B.send('<u_reg l="Alice" p="x" sq="q" a="a"/>'); check('same Funkey name refused', 'r="1"' in (B.recv() or [''])[0])
+    B.send('<u_reg l="Bobby" p="pw" sq="q" a="a"/>'); check('register Bobby', 'r="0"' in (B.recv() or [''])[0])
+    A.send('<a_lru n="Alice" p="pw"/>'); ra = A.recv(); check('login Alice', ra and 'r="0"' in ra[0], ra)
+    A.send('<u_gbl/>'); A.recv()
+    B.send('<a_lru n="Bobby" p="pw"/>'); B.recv()
+    B.send('<u_abd n="Alice"/>'); rb = B.recv(); check('Bobby adds Alice', rb and 'r="0"' in rb[0], rb)
+    ra = A.recv(); check('Alice is told', ra and 'u_abd' in ra[0], ra)
+    B.send('<u_gbl/>'); bl = B.recv(); check('buddy list shows Alice online', bl and 'n="Alice"' in bl[0] and 'o="1"' in bl[0], bl)
+    ra = A.recv(); check('Alice sees Bobby come online', ra and 'u_cos' in ra[0] and 'o="1"' in ra[0], ra)
+    check('player list', sorted(p['name'] for p in net.players()) == ['Alice', 'Bobby'])
+    c3, _ = mpnet.connect('127.0.0.1', P, 'sesame'); C = Client(c3)
+    try: mpnet.connect('127.0.0.1', P, 'sesame'); check('server full', False)
+    except mpnet.JoinError as e: check('server full', e.reason == 'full')
+    C.s.close(); time.sleep(0.3)
+
+    print('admin')
+    check('kick unknown', not net.kick('Nobody'))
+    check('kick Bobby', net.kick('Bobby')); check('Bobby disconnected', B.closed())
+    time.sleep(0.2); ra = A.recv(); check('Alice sees Bobby go offline', ra and 'o="0"' in ra[0], ra)
+    check('player list updated', [p['name'] for p in net.players()] == ['Alice'])
+    net.command('ban Bobby'); sb, _ = mpnet.connect('127.0.0.1', P, 'sesame'); B = Client(sb)
+    B.send('<a_lru n="Bobby" p="pw"/>'); rb = B.recv(); check('banned name cannot log in', rb and 'r="5"' in rb[0], rb)
+    net.command('unban Bobby'); B.send('<a_lru n="Bobby" p="pw"/>'); rb = B.recv(); check('unban works', rb and 'r="0"' in rb[0], rb)
+    net.command('guests off'); G = Client(mpnet.connect('127.0.0.1', P, 'sesame')[0]); G.send('<a_lgu/>'); rg = G.recv(); check('guests off', rg and 'r="1"' in rg[0], rg)
+    net.command('guests on'); G.send('<a_lgu/>'); rg = G.recv(); check('guests on', rg and 'r="0"' in rg[0], rg)
+    net.command('whitelist add Alice'); net.command('whitelist on')
+    G.s.close(); B.s.close(); C.s.close()
+    sx, _ = mpnet.connect('127.0.0.1', P, 'sesame'); X = Client(sx); X.send('<a_lru n="Bobby" p="pw"/>'); rx = X.recv(); check('whitelist blocks others', rx and 'r="5"' in rx[0], rx)
+    net.command('whitelist off')
+    print('abuse')
+    sx, _ = mpnet.connect('127.0.0.1', P, 'sesame'); sx.sendall(b'x' * (mpnet.MAX_BUFFER + 4096) if False else b'<a' * 600000)
+    time.sleep(0.5); check('oversized stream dropped', Client(sx).closed(1.5))
+    print('config + discovery')
+    net.command('password off'); net.command('motd Hello'); c2 = mpnet.ServerConfig(os.path.join(d, 'mp', 'server.json'))
+    check('config saved', c2['password'] == '' and c2['motd'] == 'Hello')
+    found = mpnet.discover(0.8)
+    check('LAN discovery', any(f['port'] == P and f['name'] == 'Test' for f in found), found)
+    check('address parsing', mpnet.parse_address('1.2.3.4') == ('1.2.3.4', 7777) and mpnet.parse_address('fk://host:9000/') == ('host', 9000) and mpnet.parse_address('[::1]:8000') == ('::1', 8000))
+    try: mpnet.parse_address('host:99999'); check('bad port rejected', False)
+    except ValueError: check('bad port rejected', True)
+finally:
+    net.stop(); shutil.rmtree(d, ignore_errors=True)
+print('\n%d passed, %d failed' % (ok, fail)); sys.exit(1 if fail else 0)

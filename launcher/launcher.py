@@ -17,7 +17,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..', 'core'))      # rdf codec
 sys.path.insert(0, os.path.join(HERE, '..', 'server'))    # local multiplayer server
 import rdf
-import mpserver
+import mpserver, mpnet
 
 RUFFLE_URL = 'https://registry.npmjs.org/@ruffle-rs/ruffle/-/ruffle-0.8.0.tgz'
 args = [a for a in sys.argv[1:]]
@@ -29,11 +29,14 @@ def opt(name, default=None, flag=False):
     return False if flag else default
 NO_WINDOW = opt('--no-window', flag=True); MAXIMIZED = opt('--maximized', flag=True)
 opt('--as3', flag=True); AS3 = not opt('--no-as3', flag=True); MP = not opt('--no-mp', flag=True); MPDEBUG = opt('--mp-debug', flag=True)     # the AS3 bridge is on by default
+MPHOST = opt('--host', flag=True); MPJOIN = opt('--join', None); MPPW = opt('--password', None); MPNAME = opt('--name', None); MPMAX = opt('--max-players', None)
+MPPORT = opt('--mp-port', None); DEDICATED = opt('--server', flag=True); MENU = opt('--menu', flag=True)
 RENDERER = opt('--renderer', None); QUALITY = opt('--quality', None); SIZE = opt('--size', None); PORT = int(opt('--port', '8765')); BROWSER = opt('--browser', None)
 GAME = os.path.abspath(args[0] if args else os.environ.get('FK_GAME') or os.path.join(HERE, '..', '..'))   # FunkeyReborn\launcher -> game folder
 RUF = os.path.join(HERE, 'ruffle'); WEB = os.path.join(HERE, 'web')
 LOG = open(os.path.join(HERE, 'launcher.log'), 'a', encoding='utf-8', errors='replace')
 LOCK = threading.Lock(); BACKED = set(); STATE = {'ping': 0.0, 'seen': False, 'stop': False}
+MPS = {'mode': 'single', 'net': None, 'join': None, 'cfg': None, 'error': ''}      # multiplayer: single | host | join
 
 def log(*a):
     LOG.write(time.strftime('%H:%M:%S ') + ' '.join(str(x) for x in a) + '\n'); LOG.flush()
@@ -160,6 +163,70 @@ mimetypes.add_type('application/x-shockwave-flash', '.swf')
 
 # ------------------------------------------------------------------ multiplayer (websocket <-> Arkone session)
 HUB = None
+# ------------------------------------------------------------------ multiplayer: host / join (Terraria style)
+def start_hosting(over=None, bind='0.0.0.0'):
+    """open this game to other players on the network; `over` overrides server.json values for this run"""
+    if MPS['net']: return MPS['net']
+    cfg = mpnet.ServerConfig(os.path.join(HUB.dir, 'server.json'))
+    for k, v in (over or {}).items():
+        if v not in (None, ''): cfg[k] = v
+    MPS['cfg'] = cfg
+    net = mpnet.NetServer(HUB, cfg, log=log, bind=bind).start()
+    MPS['net'] = net; MPS['mode'] = 'host'; return net
+
+def mp_status():
+    net = MPS['net']
+    d = {'mode': MPS['mode'], 'error': MPS['error'], 'ips': mpnet.local_ips()}
+    if net: d.update({'server': net.info(), 'players': net.players()})
+    if MPS['join']: d['join'] = {'host': MPS['join'][0], 'port': MPS['join'][1]}
+    return d
+
+def mp_action(act, b):
+    """POST /__mp/<act>: the multiplayer menu page"""
+    try:
+        if act == 'single': MPS.update(mode='single', chosen=True); return {'ok': True}
+        if act == 'query':
+            host, port = mpnet.parse_address(b.get('address', ''))
+            _, info = mpnet.connect(host, port, '', query=True, timeout=4); return {'ok': True, 'info': info}
+        if act == 'join':
+            host, port = mpnet.parse_address(b.get('address', ''))
+            sk, info = mpnet.connect(host, port, b.get('password', ''), timeout=5)       # a real handshake: wrong password / full / banned show up here
+            sk.close()
+            MPS.update(mode='join', join=(host, port, b.get('password', '')), chosen=True, error=''); return {'ok': True, 'info': info}
+        if act == 'host':
+            net = start_hosting({'name': (b.get('name') or '').strip()[:40], 'password': b.get('password') or '', 'max_players': int(b.get('max') or 8),
+                                 'port': int(b.get('port') or mpnet.DEFAULT_PORT)})
+            MPS['chosen'] = True; return {'ok': True, 'info': net.info(), 'ips': mpnet.local_ips()}
+        return {'ok': False, 'error': 'unknown'}
+    except mpnet.JoinError as e: return {'ok': False, 'error': e.reason}
+    except (ValueError, OSError) as e: return {'ok': False, 'error': 'bad' if isinstance(e, ValueError) else 'port', 'detail': str(e)}
+
+def console_loop(net):
+    """dedicated server: admin commands on stdin"""
+    print('Type "help" for the admin commands, "stop" to shut the server down.', flush=True)
+    try:
+        for line in sys.stdin:
+            if not line.strip(): continue
+            r = net.command(line)
+            if r == 'STOP': STATE['stop'] = True; break
+            print(r, flush=True)
+    except (EOFError, OSError, KeyboardInterrupt): pass
+
+def run_dedicated():
+    global HUB
+    os.makedirs(os.path.join(GAME, 'data', 'mp'), exist_ok=True)
+    HUB = mpserver.Hub(os.path.join(GAME, 'data', 'mp'), log=log, debug=MPDEBUG)
+    net = start_hosting({'name': MPNAME, 'password': MPPW, 'max_players': int(MPMAX) if MPMAX else None, 'port': int(MPPORT) if MPPORT else None})
+    i = net.info(); print('FunkeyReborn server "%s" is running.' % i['name'], flush=True)
+    print('  Players join with:  ' + '   '.join('%s:%d' % (ip, net.port) for ip in mpnet.local_ips()), flush=True)
+    print('  Password: ' + ('yes' if i['password'] else 'none') + '   Max players: %d   LAN discovery: %s' % (i['max'], 'on' if net.udp else 'off'), flush=True)
+    print('  Settings file: ' + MPS['cfg'].path, flush=True)
+    threading.Thread(target=console_loop, args=(net,), daemon=True).start()
+    try:
+        while not STATE['stop']: time.sleep(0.5)
+    except KeyboardInterrupt: pass
+    net.stop(); print('Server stopped.', flush=True)
+
 def ws_serve(h):
     """Ruffle opens ws://<launcher>/ws for the game's XMLSocket (a1.mattel.com:80); bytes are the raw Arkone stream."""
     key = h.headers.get('Sec-WebSocket-Key', '')
@@ -173,7 +240,30 @@ def ws_serve(h):
     def out(b):
         try: send_frame(2, b)
         except Exception: pass
-    sess = HUB.new_session(out, '%s:%s' % h.client_address[:2]); log('mp: connection', sess.peer)
+    remote = None; sess = None
+    if MPS['mode'] == 'join':
+        host, port, pw = MPS['join']
+        try: remote, _ = mpnet.connect(host, port, pw)
+        except mpnet.JoinError as e:
+            MPS['error'] = e.reason; log('mp: join failed', host, port, e.reason)
+            try: send_frame(8, struct.pack('>H', 1011) + e.reason.encode())
+            except Exception: pass
+            h.close_connection = True; return
+        log('mp: joined', host, port)
+        def pump():
+            try:
+                while True:
+                    d = remote.recv(8192)
+                    if not d: break
+                    send_frame(2, d)
+            except Exception: pass
+            try: send_frame(8, struct.pack('>H', 1001))        # server went away: the game shows its disconnect screen
+            except Exception: pass
+        threading.Thread(target=pump, daemon=True).start()
+        feed = remote.sendall
+    else:
+        sess = HUB.new_session(out, '%s:%s' % h.client_address[:2]); sess.ip = 'local'; log('mp: connection', sess.peer)
+        feed = sess.feed
     def rd(n):
         b = b''
         while len(b) < n:
@@ -194,10 +284,13 @@ def ws_serve(h):
             if op == 9: send_frame(10, d); continue
             if op in (1, 2, 0):
                 msg += d
-                if b1 & 0x80: sess.feed(msg); msg = b''
+                if b1 & 0x80: feed(msg); msg = b''
     except Exception as e:
         if MPDEBUG: log('mp: ws ended', repr(e))
-    HUB.drop(sess)
+    if remote is not None:
+        try: remote.close()
+        except OSError: pass
+    if sess is not None: HUB.drop(sess)
     h.close_connection = True
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -219,6 +312,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if low.endswith('.swf'): return os.path.join(ph, 'ph.swf')
         return os.path.join(GAME, '_missing_', r.replace('..', ''))
     def do_GET(s):
+        p0 = s.path.split('?')[0]
+        if p0 in ('/menu', '/menu.html'): return s.send_file(os.path.join(WEB, 'multiplayer.html'), 'text/html; charset=utf-8')
+        if p0 == '/__mp/discover': return s.json({'servers': mpnet.discover(1.2), 'ips': mpnet.local_ips(), 'mode': MPS['mode']})
+        if p0 == '/__mp/status': return s.json(mp_status())
+        if p0 in ('/', '/index.html') and MENU and MPS['mode'] == 'single' and not MPS.get('chosen'):
+            s.send_response(302); s.send_header('Location', '/menu'); s.end_headers(); return
         if MP and s.path.split('?')[0] == '/ws' and s.headers.get('Upgrade', '').lower() == 'websocket': return ws_serve(s)
         if s.path.split('?')[0] in ('/', '/index.html'):
             b = open(os.path.join(WEB, 'index.html'), encoding='utf-8').read().replace('__AS3__', 'true' if AS3 else 'false').replace('__MP__', 'true' if MP else 'false').encode('utf-8')
@@ -230,8 +329,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
     def end_headers(s):
         s.send_header('Cache-Control', 'no-store'); super().end_headers()
+    def send_file(s, path, ctype):
+        b = open(path, 'rb').read(); s.send_response(200); s.send_header('Content-Type', ctype); s.send_header('Content-Length', str(len(b))); s.end_headers(); s.wfile.write(b)
+    def json(s, o, code=200):
+        b = json.dumps(o).encode(); s.send_response(code); s.send_header('Content-Type', 'application/json'); s.send_header('Content-Length', str(len(b))); s.end_headers(); s.wfile.write(b)
     def do_POST(s):
-        n = int(s.headers.get('Content-Length', 0)); body = s.rfile.read(n) or b'{}'
+        n = int(s.headers.get('Content-Length', 0)); body = s.rfile.read(min(n, 65536)) or b'{}'
+        if s.path.startswith('/__mp/'):
+            try: b = json.loads(body)
+            except Exception: b = {}
+            return s.json(mp_action(s.path[6:], b))
         if s.path == '/__ping':
             STATE['ping'] = time.time(); STATE['seen'] = True; r = b'{}'
         else:
@@ -286,6 +393,7 @@ def ensure_built():
     if r.returncode: print('Mod build failed (see launcher.log). The game starts without mods.', flush=True)
 
 def main():
+    if DEDICATED: return run_dedicated()
     if not os.path.exists(os.path.join(GAME, 'Main.swf')): sys.exit('Main.swf not found in ' + GAME + ' (FunkeyReborn must sit inside the game folder)')
     ensure_built()
     ensure_ruffle()
@@ -297,6 +405,13 @@ def main():
     port = srv.server_address[1]; url = 'http://127.0.0.1:%d/' % port
     global HUB
     if MP: HUB = mpserver.Hub(os.path.join(GAME, 'data', 'mp'), log=log, debug=MPDEBUG)
+    if MP and MPJOIN:
+        try: h_, p_ = mpnet.parse_address(MPJOIN, int(MPPORT) if MPPORT else mpnet.DEFAULT_PORT)
+        except ValueError: sys.exit('Bad --join address: ' + MPJOIN)
+        MPS.update(mode='join', join=(h_, p_, MPPW or ''), chosen=True); print('Joining %s:%d ...' % (h_, p_), flush=True)
+    elif MP and MPHOST:
+        net = start_hosting({'name': MPNAME, 'password': MPPW, 'max_players': int(MPMAX) if MPMAX else None, 'port': int(MPPORT) if MPPORT else None}); MPS['chosen'] = True
+        print('Hosting "%s": friends join with %s' % (net.info()['name'], '  '.join('%s:%d' % (ip, net.port) for ip in mpnet.local_ips())), flush=True)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     print('Server: ' + url + '   (game: ' + GAME + ')', flush=True); log('start', url, GAME)
     proc = None
@@ -325,6 +440,7 @@ def main():
     if proc and proc.poll() is None:
         if os.name == 'nt': subprocess.run(['taskkill', '/F', '/T', '/PID', str(proc.pid)], capture_output=True)
         else: proc.terminate()
+    if MPS['net']: MPS['net'].stop()
     srv.shutdown(); log('stop')
 
 if __name__ == '__main__': main()

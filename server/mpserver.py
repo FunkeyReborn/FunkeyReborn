@@ -34,6 +34,7 @@ class Hub:
         s.next_id = 1000
         s.next_guest = 1
         s.games = {}                      # plugin id -> Game plugin instance
+        s.policy = None                   # optional: login_ok(name, session), guest_ok(session) (see mpnet.NetServer)
         os.makedirs(datadir, exist_ok=True)
         s.path = os.path.join(datadir, 'users.json')
         s._load()
@@ -85,6 +86,7 @@ class Hub:
 
     def new_session(s, out, peer=''):
         x = Session(s, out, peer)
+        x.since = time.time()
         with s.lock: s.sessions.add(x)
         return x
 
@@ -99,6 +101,8 @@ class Session:
         s.user = None
         s.guest = False
         s.board = None            # MP board id the player is in
+        s.closer = None           # transport hook: closes the connection (kick)
+        s.ip = ''; s.since = 0
 
     # ---- transport side
     def feed(s, data):
@@ -149,6 +153,7 @@ class Session:
         s.send(xml('p', t=PING_SECONDS))
 
     def cmd_a_lgu(s, el, parts):
+        if s.hub.policy and not s.hub.policy.guest_ok(s): return s.send(xml('a_lgu', r='1', s=SERVICE_ID))
         with s.hub.lock:
             n = s.hub.next_guest; s.hub.next_guest += 1
         s.guest = True
@@ -158,7 +163,8 @@ class Session:
     def cmd_a_lru(s, el, parts):
         name = el.get('n', ''); pw = el.get('p', '')
         u = s.hub.find_by_name(name)
-        if not u: code = 5
+        if s.hub.policy and not s.hub.policy.login_ok(name, s): code = 5
+        elif not u: code = 5
         elif u.get('pw', '') != pw: code = 4
         elif s.hub.online(u['id']): code = 1
         else: code = 0

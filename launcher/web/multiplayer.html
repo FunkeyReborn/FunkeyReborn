@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><title>FunkeyReborn - Multiplayer</title>
+<link rel="icon" href="/icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font:16px/1.4 "Segoe UI",system-ui,sans-serif;color:#3b2a14;background:linear-gradient(#7cc8f5,#bfe6fb 55%,#8fd06a 55%,#5fae45);display:flex;align-items:center;justify-content:center}
+.card{width:min(720px,94vw);background:#f7e9c4;border:5px solid #7a4e22;border-radius:22px;padding:22px 26px;box-shadow:0 10px 0 #5a3814,0 18px 40px #0004}
+h1{margin:0 0 4px;font-size:30px;color:#fff;-webkit-text-stroke:7px #1b2a4a;paint-order:stroke fill;letter-spacing:.5px}
+.sub{margin:0 0 14px;color:#6b4a22}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tab{flex:1;padding:10px;border:3px solid #7a4e22;border-radius:12px;background:#ecd7a0;font-weight:700;cursor:pointer;color:#5a3814}.tab.on{background:#ff9a2e;color:#fff;text-shadow:0 2px 0 #b35f00}
+label{display:block;font-weight:700;margin:10px 0 4px}input{width:100%;padding:9px 11px;border:3px solid #7a4e22;border-radius:10px;font-size:16px;background:#fffaf0}
+.row{display:flex;gap:10px}.row>*{flex:1}
+button.go{margin-top:14px;width:100%;padding:13px;border:3px solid #a85a00;border-radius:14px;background:#ff9a2e;color:#fff;font-size:19px;font-weight:800;cursor:pointer;text-shadow:0 2px 0 #b35f00;box-shadow:0 4px 0 #a85a00}
+button.go:active{transform:translateY(3px);box-shadow:0 1px 0 #a85a00}button.small{padding:7px 12px;border:3px solid #7a4e22;border-radius:10px;background:#ecd7a0;font-weight:700;cursor:pointer}
+.srv{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:6px 0;border:3px solid #7a4e22;border-radius:12px;background:#fffaf0;cursor:pointer}.srv:hover{background:#fff1cc}
+.srv b{flex:1}.msg{margin-top:10px;min-height:22px;font-weight:700}.err{color:#b3261e}.ok{color:#1e7a2e}.hint{font-size:14px;color:#6b4a22}
+.pane{display:none}.pane.on{display:block}code{background:#ecd7a0;padding:2px 6px;border-radius:6px}
+</style></head><body><div class="card">
+<h1 id="t">Multiplayer</h1><p class="sub" id="sub"></p>
+<div class="tabs"><div class="tab on" data-p="join" id="tj"></div><div class="tab" data-p="host" id="th"></div><div class="tab" data-p="single" id="ts"></div></div>
+<div class="pane on" id="p-join">
+ <div style="display:flex;justify-content:space-between;align-items:center"><b id="lan"></b><button class="small" id="scan"></button></div>
+ <div id="list"></div><div class="hint" id="none"></div>
+ <label id="laddr"></label><input id="addr" placeholder="192.168.1.20:7777" autocomplete="off">
+ <label id="lpw"></label><input id="pw" type="password" autocomplete="off">
+ <button class="go" id="gj"></button>
+</div>
+<div class="pane" id="p-host">
+ <label id="lname"></label><input id="hname" maxlength="40" value="My FunkeyReborn world">
+ <div class="row"><div><label id="lpw2"></label><input id="hpw" type="password" autocomplete="off"></div><div><label id="lmax"></label><input id="hmax" type="number" min="1" max="64" value="8"></div><div><label>Port</label><input id="hport" type="number" value="7777"></div></div>
+ <p class="hint" id="hhint"></p><button class="go" id="gh"></button>
+</div>
+<div class="pane" id="p-single"><p id="stxt"></p><button class="go" id="gs"></button></div>
+<div class="msg" id="msg"></div></div>
+<script>
+const L={en:{t:"Multiplayer",sub:"Play with friends on your network, like a Terraria server.",j:"Join a game",h:"Host a game",s:"Play alone",lan:"Games on this network",scan:"Refresh",none:"No game found automatically. Ask the host for their address.",addr:"Address (IP:port)",pw:"Password (if any)",gj:"Join",name:"Server name",pw2:"Password (optional)",max:"Max players",hh:"You play on your own game and others join you. Friends need your address (shown after you start) and the same game version. For friends outside your home network, forward the port on your router or use a VPN such as Tailscale or ZeroTier.",gh:"Host and play",st:"Single player, no network.",gs:"Play",scanning:"Searching...",players:"players",lock:"password",e:{password:"Wrong or missing password.",full:"The server is full.",banned:"You are banned from this server.",version:"Different version of FunkeyReborn.",unreachable:"Cannot reach the server. Check the address, the port and the host's firewall.",timeout:"The server did not answer in time.",bad:"Invalid address or reply.",port:"Cannot open this port (already used?)"},ok:"Connected! Starting...",hosting:"Hosting! Friends join with: ",found:"Server found: "},
+fr:{t:"Multijoueur",sub:"Jouez avec vos amis sur votre r\u00e9seau, fa\u00e7on serveur Terraria.",j:"Rejoindre",h:"H\u00e9berger",s:"Jouer seul",lan:"Parties sur ce r\u00e9seau",scan:"Actualiser",none:"Aucune partie trouv\u00e9e automatiquement. Demandez son adresse \u00e0 l'h\u00f4te.",addr:"Adresse (IP:port)",pw:"Mot de passe (si besoin)",gj:"Rejoindre",name:"Nom du serveur",pw2:"Mot de passe (facultatif)",max:"Joueurs max",hh:"Vous jouez sur votre jeu et les autres vous rejoignent. Vos amis ont besoin de votre adresse (affich\u00e9e apr\u00e8s le d\u00e9marrage) et de la m\u00eame version. Hors de chez vous : ouvrez le port sur la box ou utilisez un VPN (Tailscale, ZeroTier).",gh:"H\u00e9berger et jouer",st:"Solo, sans r\u00e9seau.",gs:"Jouer",scanning:"Recherche...",players:"joueurs",lock:"mot de passe",e:{password:"Mot de passe incorrect ou manquant.",full:"Le serveur est plein.",banned:"Vous \u00eates banni de ce serveur.",version:"Version de FunkeyReborn diff\u00e9rente.",unreachable:"Serveur injoignable. V\u00e9rifiez l'adresse, le port et le pare-feu de l'h\u00f4te.",timeout:"Le serveur n'a pas r\u00e9pondu.",bad:"Adresse ou r\u00e9ponse invalide.",port:"Impossible d'ouvrir ce port (d\u00e9j\u00e0 utilis\u00e9 ?)"},ok:"Connect\u00e9 ! D\u00e9marrage...",hosting:"H\u00e9bergement ! Vos amis rejoignent avec : ",found:"Serveur trouv\u00e9 : "},
+es:{t:"Multijugador",sub:"Juega con amigos en tu red, como un servidor de Terraria.",j:"Unirse",h:"Alojar",s:"Jugar solo",lan:"Partidas en esta red",scan:"Actualizar",none:"No se encontr\u00f3 ninguna partida. Pide la direcci\u00f3n al anfitri\u00f3n.",addr:"Direcci\u00f3n (IP:puerto)",pw:"Contrase\u00f1a (si hay)",gj:"Unirse",name:"Nombre del servidor",pw2:"Contrase\u00f1a (opcional)",max:"M\u00e1x. jugadores",hh:"T\u00fa juegas en tu juego y los dem\u00e1s se unen. Tus amigos necesitan tu direcci\u00f3n (se muestra al iniciar) y la misma versi\u00f3n. Fuera de casa: abre el puerto en el router o usa una VPN (Tailscale, ZeroTier).",gh:"Alojar y jugar",st:"Un jugador, sin red.",gs:"Jugar",scanning:"Buscando...",players:"jugadores",lock:"contrase\u00f1a",e:{password:"Contrase\u00f1a incorrecta o ausente.",full:"El servidor est\u00e1 lleno.",banned:"Est\u00e1s vetado en este servidor.",version:"Versi\u00f3n distinta de FunkeyReborn.",unreachable:"No se puede llegar al servidor. Revisa direcci\u00f3n, puerto y firewall.",timeout:"El servidor no respondi\u00f3.",bad:"Direcci\u00f3n o respuesta no v\u00e1lida.",port:"No se puede abrir el puerto (\u00bfen uso?)"},ok:"\u00a1Conectado! Iniciando...",hosting:"\u00a1Alojando! Tus amigos entran con: ",found:"Servidor encontrado: "},
+de:{t:"Mehrspieler",sub:"Spiele mit Freunden im Netzwerk, wie ein Terraria-Server.",j:"Beitreten",h:"Hosten",s:"Allein spielen",lan:"Spiele in diesem Netzwerk",scan:"Aktualisieren",none:"Kein Spiel automatisch gefunden. Frag den Host nach der Adresse.",addr:"Adresse (IP:Port)",pw:"Passwort (falls n\u00f6tig)",gj:"Beitreten",name:"Servername",pw2:"Passwort (optional)",max:"Max. Spieler",hh:"Du spielst auf deinem Spiel, die anderen treten bei. Freunde brauchen deine Adresse (wird nach dem Start angezeigt) und dieselbe Version. Au\u00dferhalb des Heimnetzes: Port am Router freigeben oder VPN (Tailscale, ZeroTier) nutzen.",gh:"Hosten und spielen",st:"Einzelspieler, kein Netzwerk.",gs:"Spielen",scanning:"Suche...",players:"Spieler",lock:"Passwort",e:{password:"Passwort falsch oder fehlt.",full:"Der Server ist voll.",banned:"Du bist auf diesem Server gesperrt.",version:"Andere FunkeyReborn-Version.",unreachable:"Server nicht erreichbar. Pr\u00fcfe Adresse, Port und Firewall.",timeout:"Der Server antwortet nicht.",bad:"Ung\u00fcltige Adresse oder Antwort.",port:"Port kann nicht ge\u00f6ffnet werden (belegt?)"},ok:"Verbunden! Start...",hosting:"Hosting l\u00e4uft! Freunde treten bei mit: ",found:"Server gefunden: "}};
+const lang=(navigator.language||'en').slice(0,2),T=L[lang]||L.en,$=i=>document.getElementById(i);
+const set=(i,t)=>$(i).textContent=t;
+set('t',T.t);set('sub',T.sub);set('tj',T.j);set('th',T.h);set('ts',T.s);set('lan',T.lan);set('scan',T.scan);set('none',T.none);set('laddr',T.addr);set('lpw',T.pw);set('gj',T.gj);set('lname',T.name);set('lpw2',T.pw2);set('lmax',T.max);set('hhint',T.hh);set('gh',T.gh);set('stxt',T.st);set('gs',T.gs);document.title='FunkeyReborn - '+T.t;
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab,.pane').forEach(x=>x.classList.remove('on'));t.classList.add('on');$('p-'+t.dataset.p).classList.add('on');msg('')});
+function msg(t,c){const m=$('msg');m.textContent=t;m.className='msg '+(c||'')}
+const post=(a,b)=>fetch('/__mp/'+a,{method:'POST',body:JSON.stringify(b||{})}).then(r=>r.json());
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+async function scan(){set('none',T.scanning);$('list').innerHTML='';try{const d=await (await fetch('/__mp/discover')).json();
+ $('list').innerHTML=d.servers.map(s=>'<div class="srv" data-a="'+esc(s.host+':'+s.port)+'" data-l="'+(s.password?1:0)+'"><b>'+esc(s.name)+'</b><span>'+s.players+'/'+s.max+' '+T.players+'</span>'+(s.password?'<span>\u{1F512}</span>':'')+'<span class="hint">'+esc(s.host)+'</span></div>').join('');
+ set('none',d.servers.length?'':T.none);document.querySelectorAll('.srv').forEach(e=>e.onclick=()=>{$('addr').value=e.dataset.a;$('pw').focus()})}catch(e){set('none',T.none)}}
+$('scan').onclick=scan;scan();
+const go=()=>{msg(T.ok,'ok');setTimeout(()=>location.href='/',700)};
+$('gj').onclick=async()=>{msg('...');const r=await post('join',{address:$('addr').value,password:$('pw').value});r.ok?go():msg(T.e[r.error]||T.e.bad,'err')};
+$('gh').onclick=async()=>{msg('...');const r=await post('host',{name:$('hname').value,password:$('hpw').value,max:$('hmax').value,port:$('hport').value});
+ if(!r.ok)return msg(T.e[r.error]||T.e.bad,'err');msg(T.hosting+r.ips.map(i=>i+':'+r.info.port).join('   '),'ok');setTimeout(()=>location.href='/',5000)};
+$('gs').onclick=async()=>{await post('single');location.href='/'};
+$('addr').onkeydown=$('pw').onkeydown=e=>{if(e.key==='Enter')$('gj').click()};
+</script></body></html>
