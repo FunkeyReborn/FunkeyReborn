@@ -157,6 +157,29 @@ Wide.clickArea = function (off) {
     }
 };
 
+// Each zone only switches its characters (bots) and objects on inside a "visible area" (Zone.visibleAreaWidth x
+// visibleAreaHeight, 900 x 650 in a hall), centred on the 4:3 screen.  In a wide window the margins show more of the
+// map than that, so Funkeys standing there stayed switched off (only their shadow showed).  Widen the area.
+Wide.visible = function (ex) {
+    var sm = _level0.screenMng_mc;
+    if (!sm) { return; }
+    var sa = sm.screen_array;
+    var i = 0;
+    while (i < sa.length) {
+        var z = sa[i].container;
+        if (z && z.createVisibleArea && z.visibleAreaWidth > 0) {
+            if (z._vw0 == undefined) { z._vw0 = z.visibleAreaWidth; }
+            var w = z._vw0 + Math.ceil(2 * ex);
+            if (z.visibleAreaWidth != w) {
+                z.visibleAreaWidth = w;
+                z.createVisibleArea();
+                z.setVisibleArea();
+            }
+        }
+        i++;
+    }
+};
+
 Wide.tick = function () {
     Wide.n++;
     if (Wide.n % 30 == 1) { Wide.measure(); }
@@ -169,7 +192,8 @@ Wide.tick = function () {
     var co = 0;
     if (Wide.on && Wide.ex >= Wide.minEx) { co = Wide.ex + 2; }
     Wide.clickArea(co);
+    Wide.visible(co);
 };
 
 ModAPI.on("frame", Wide.tick);
-ModAPI.register({ name: "widescreen", version: "2.0" });
+ModAPI.register({ name: "widescreen", version: "2.1" });

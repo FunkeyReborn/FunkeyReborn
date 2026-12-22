@@ -86,3 +86,7 @@ cleaning stations and ~490 furniture items), the loot balance, owned assets and 
 (the balance stays at 99999). Owned familiars and moods are read from your saved profile; jammers and transactions are stored in
 `data/mp/profiles/<name>/trunk.json`. Crib rooms for sale are not available (the list is empty). Guests keep their purchases for the session only.
 Angus Manor itself (Funkeystown) still needs a Keystone, as in the original game.
+
+## Protocol coverage (checked against the UBFunkeysServer reference)
+
+The local server answers: core login (`a_*`), user plugin (`u_reg u_gbl u_ccs u_cph u_abd u_dbd u_spm u_inv u_inr p`), galaxy (`lpv vsu spp sp lp gls`), the Trunk shop (plugin 10) and Dominoes. Chat rooms, Rainbow Shootout and the other multiplayer games are not implemented.

@@ -108,6 +108,18 @@ try:
     open(os.path.join(d, 'mp', 'profiles', 'bobby', 'profile'), 'w').write('<profile sid="1"><trunk><familiars><f id="80002a" start="123" time="7200"/></familiars><moods><m id="80009a"/></moods></trunk></profile>')
     r = ask('<gua/>'); check('assets read from the profile', r and '<f id="80002a" p="123" c="120"' in r[0] and '<m id="80009a"' in r[0], r)
     T.s.close()
+
+    print('reference-server extras')
+    E = Client(mpnet.connect('127.0.0.1', P, 'sesame')[0]); E.send('<a_lru n="Bobby" p="pw"/>'); E.recv()
+    A.send('<a_lru n="Alice" p="pw"/>') if False else None
+    E.send('<u_cph ph="1"/>'); r = E.recv(); check('phone status', r and 'u_cph' in r[0] and 'ph="1"' in r[0], r)
+    E.send('<u_spm m="hello" t="%s" f="x"/>' % [u for u in hub.users.values() if u['name'] == 'Alice'][0]['id']); r = E.recv(); check('private message ack', r and 'u_spm' in r[0] and 'r="0"' in r[0], r)
+    ra = A.recv(12, timeout=1.0); check('friend receives the message', any('u_spm' in x and 'hello' in x for x in ra), ra)
+    open(os.path.join(d, 'mp', 'profiles', 'bobby', 'profile'), 'w').write('<profile sid="1"><statistics><games><game id="5" count="7"/></games></statistics><menu><items><item id="1c" total="3" used="0"/></items></menu></profile>')
+    E.send('<gls id="1"/>1|0|7|#'); r = E.recv(); check('leaderboard games', r and '<record id="5" sp="7"/>' in r[0], r)
+    E.send('<gls id="2"/>1|0|7|#'); r = E.recv(); check('leaderboard items', r and '<record id="1c" c="3"/>' in r[0], r)
+    E.send('<lp/>1|0|7|#'); r = E.recv(); check('load profile', r and r[0].startswith('<h7_0><profile') , r)
+    E.s.close()
     print('abuse')
     sx, _ = mpnet.connect('127.0.0.1', P, 'sesame'); sx.sendall(b'x' * (mpnet.MAX_BUFFER + 4096) if False else b'<a' * 600000)
     time.sleep(0.5); check('oversized stream dropped', Client(sx).closed(1.5))

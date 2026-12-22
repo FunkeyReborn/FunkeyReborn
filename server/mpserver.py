@@ -197,7 +197,7 @@ class Session:
         if BOT_ID not in fl: fl.insert(0, BOT_ID)
         for fid in fl:
             f = s.hub.users.get(fid)
-            if f: out += xml('buddy', id=f['id'], n=f['name'], s=f.get('status', 0), o=1 if s.hub.online(f['id']) else 0, ph=0)
+            if f: out += xml('buddy', id=f['id'], n=f['name'], s=f.get('status', 0), o=1 if s.hub.online(f['id']) else 0, ph=f.get('phone', 0))
         return out
 
     def cmd_u_gbl(s, el, parts):
@@ -211,7 +211,19 @@ class Session:
         s.send(xml('u_ccs', s=st, id=s.user['id']))
         s.notify_friends('u_ccs', **{'s': st})
 
-    def cmd_u_cph(s, el, parts): pass
+    def cmd_u_cph(s, el, parts):
+        if not s.user: return
+        ph = el.get('ph', '0'); s.user['phone'] = int(ph) if ph.isdigit() else 0
+        s.send(xml('u_cph', ph=s.user['phone'], id=s.user['id']))
+        s.notify_friends('u_cph', ph=s.user['phone'])
+
+    def cmd_u_spm(s, el, parts):
+        """private message to a friend: the sender gets an acknowledgement, the friend (if online) the same element"""
+        if not s.user: return
+        a = {'r': '0', 'm': el.get('m', ''), 't': el.get('t', ''), 'f': el.get('f', s.user['id'])}
+        s.send(xml('u_spm', **a))
+        x = s.hub.online(a['t'])
+        if x and x is not s: x.send(xml('u_spm', **a))
 
     def notify_friends(me, tag, **a):
         if not me.user: return
@@ -283,6 +295,24 @@ class Session:
                 if m: v = m.group(1)
         except Exception: pass
         s.plugin_reply(7, 0, xml('lpv', v=v) if v else '<lpv/>')
+
+    def cmd_lp(s, el, parts):
+        """load the whole profile in one answer"""
+        try: txt = open(os.path.join(s._pdir(), 'profile'), encoding='utf-8').read() if s.user and not s.guest else ''
+        except OSError: txt = ''
+        s.send('<h7_0>%s</h7_0>' % txt)
+
+    def cmd_gls(s, el, parts):
+        """leaderboard statistics of the player: id=1 games played (profile/statistics/games), id=2 loot (profile/menu/items)"""
+        cat = el.get('id', '1'); recs = ''
+        try:
+            root = ET.fromstring(open(os.path.join(s._pdir(), 'profile'), encoding='utf-8').read()) if s.user and not s.guest else None
+            if root is not None and cat == '1':
+                for g in root.findall('./statistics/games/*'): recs += xml('record', id=g.get('id', ''), sp=g.get('count', '0'))
+            elif root is not None and cat == '2':
+                for i in root.findall('./menu/items/*'): recs += xml('record', id=i.get('id', ''), c=i.get('total', '0'))
+        except (OSError, ET.ParseError): pass
+        s.plugin_reply(7, 0, '<gls id=%s><records id=%s>%s</records></gls>' % (q(cat), q(cat), recs))
 
     def cmd_vsu(s, el, parts): s.plugin_reply(7, 0, xml('vsu', id='0'))
 
