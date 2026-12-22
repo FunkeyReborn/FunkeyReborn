@@ -204,7 +204,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def translate_path(s, path):
         rel = unquote(path.split('?')[0].split('#')[0])
         if rel in ('/', '/index.html'): return os.path.join(WEB, 'index.html')
-        if rel in ('/as3shell.swf', '/lcrelay.swf'): return os.path.join(WEB, rel[1:])
+        if rel in ('/as3shell.swf', '/lcrelay.swf', '/icon.png'): return os.path.join(WEB, rel[1:])
         if rel.startswith('/__ruffle/'): return ifind(RUF, rel[len('/__ruffle/'):]) or os.path.join(RUF, '_missing_')
         r = rel.lstrip('/')
         if r.lower() == 'mods/rufflehost.swf': return os.path.join(WEB, 'rufflehost.swf')
