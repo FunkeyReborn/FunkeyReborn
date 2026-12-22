@@ -344,6 +344,17 @@ if (!_global.ModAPI) {
             ModAPI.net.incoming(handler, doc);
             return orig.call(this, handler, doc);
         };
+        // The game only opens Angus' Lab (and a few other online screens) for a registered, logged-in player: guest == 0.
+        // Everybody plays on a server that hands out guest sessions, so once a guest login succeeds the player counts as registered.
+        // The server accepts a later re-login with the same guest name, so nothing else changes.
+        var oacc = a.accept;
+        a.accept = function (doc) {
+            var r = oacc.call(this, doc);
+            if ((doc.nodeName == "a_lgu" || doc.nodeName == "a_lru") && doc.attributes.r == "0" && this.oUser.guest == 1) {
+                this.oUser.guest = 0;
+            }
+            return r;
+        };
         ModAPI.emit("net");
     };
 

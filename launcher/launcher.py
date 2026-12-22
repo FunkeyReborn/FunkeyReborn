@@ -176,7 +176,7 @@ def start_hosting(over=None, bind='0.0.0.0'):
 
 def conn_path(): return os.path.join(GAME, 'data', 'mp', 'connect.json')
 def load_conn():
-    """where the game connects: {"server": "local" | "ip:port", "password": "", "host": bool, "host_name": .., "host_password": .., "host_max": .., "host_port": ..}"""
+    """where the game connects: {"server": "local" | "ip:port", "password": ""}"""
     try:
         with open(conn_path(), encoding='utf-8') as f: d = json.load(f)
         return d if isinstance(d, dict) else {}
@@ -198,11 +198,6 @@ def apply_conn():
             MPS.update(mode='join', join=(h_, p_, c.get('password', '')), error=''); print('Online server: %s:%d' % (h_, p_), flush=True)
         except (mpnet.JoinError, ValueError) as e:
             MPS['error'] = getattr(e, 'reason', 'bad'); print('Server %s not available (%s): using the local server instead.' % (srv, MPS['error']), flush=True); log('mp: fallback to local', srv, MPS['error'])
-    if c.get('host') and MPS['mode'] != 'join':
-        try:
-            net = start_hosting({'name': c.get('host_name'), 'password': c.get('host_password'), 'max_players': c.get('host_max'), 'port': c.get('host_port')})
-            print('Friends can join you: ' + '  '.join('%s:%d' % (ip, net.port) for ip in mpnet.local_ips()), flush=True)
-        except OSError as e: print('Cannot host (%s)' % e, flush=True); log('mp: host failed', e)
 
 def mp_status():
     net = MPS['net']
@@ -216,7 +211,8 @@ def stop_hosting():
     if MPS['mode'] == 'host': MPS['mode'] = 'single'
 
 def mp_action(act, b):
-    """POST /__mp/<act>: the multiplayer panel; every choice is saved in data/mp/connect.json"""
+    """POST /__mp/<act>: the multiplayer panel (state, single, query, join); every choice is saved in data/mp/connect.json.
+    Hosting for friends is FunkeyServer's job; --host / --server stay as undocumented developer flags (tests)."""
     try:
         if act == 'state':
             d = mp_status(); c = load_conn(); d['saved'] = {k: v for k, v in c.items() if k not in ('password', 'host_password')}; d['ok'] = True; return d
@@ -231,13 +227,6 @@ def mp_action(act, b):
             sk.close(); stop_hosting()
             MPS.update(mode='join', join=(host, port, b.get('password', '')), error='')
             save_conn(server='%s:%d' % (host, port), password=b.get('password', '')); return {'ok': True, 'info': info}
-        if act == 'host':
-            stop_hosting()
-            over = {'name': (b.get('name') or '').strip()[:40], 'password': b.get('password') or '', 'max_players': int(b.get('max') or 8), 'port': int(b.get('port') or mpnet.DEFAULT_PORT)}
-            net = start_hosting(over); MPS.update(join=None, error='')
-            save_conn(host=True, host_name=over['name'], host_password=over['password'], host_max=over['max_players'], host_port=net.port, server='local', password='')
-            return {'ok': True, 'info': net.info(), 'ips': mpnet.local_ips()}
-        if act == 'unhost': stop_hosting(); save_conn(host=False); return {'ok': True}
         return {'ok': False, 'error': 'unknown'}
     except mpnet.JoinError as e: return {'ok': False, 'error': e.reason}
     except (ValueError, OSError) as e: return {'ok': False, 'error': 'bad' if isinstance(e, ValueError) else 'port', 'detail': str(e)}

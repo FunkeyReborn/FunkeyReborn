@@ -20,6 +20,7 @@ for name in ('net.send', 'net.on', 'net.online', 'net.incoming', 'net.tick', 'ad
     check('ModAPI.%s is defined' % name, re.search(r'ModAPI\.%s\s*=' % re.escape(name), core) is not None)
 check('the net hook runs every frame until it is installed', 'ModAPI.net.tick();' in core)
 check('core emits the "net" event', 'ModAPI.emit("net")' in core)
+check('a successful guest login makes the player count as registered (Angus\' Lab)', 'a.accept = function (doc)' in core and 'this.oUser.guest = 0' in core)
 print('content.json')
 ids = content.item_ids()
 check('item ids load', '61d' in ids and len(ids) > 500)
