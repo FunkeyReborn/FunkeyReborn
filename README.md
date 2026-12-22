@@ -1,0 +1,72 @@
+<p align="center"><img src="docs/banner.png" alt="FunkeyReborn" width="720"></p>
+
+# FunkeyReborn
+
+**A mod framework and a Ruffle launcher for U.B. Funkeys.** Mods run inside the game's own Flash movie; the game itself can run on [Ruffle](https://ruffle.rs), no Flash Player needed.
+
+> Fan project. Not affiliated with, endorsed by, or sponsored by Mattel / Radica. **No game files are included**: you need your own copy of U.B. Funkeys.
+
+> **Status:** working and tested on a real PC. AS3 mini-games and the local multiplayer server are still rough, feedback is welcome. See [Known limits](#known-limits).
+
+## Install (3 steps)
+
+1. **Install U.B. Funkeys** the usual way. You should have a folder with `Main.swf` in it (the *game folder*).
+2. **Download the latest release** of FunkeyReborn (the `.zip` in [Releases](../../releases)) and **extract it into the game folder**. You must end up with `<game folder>\FunkeyReborn\` next to `Main.swf`.
+3. **Double-click `FunkeyReborn\Rebuild_mods.bat` once**, then `FunkeyReborn\Play_FunkeyReborn.bat`. In game, press **F8**.
+
+Requirements: Windows, [Python 3](https://www.python.org/downloads/) (the `py` launcher), Edge or Chrome. The first launch downloads Ruffle (10 MB).
+Running from a git clone works the same way: clone into the game folder.
+
+More: [docs/INSTALL.md](docs/INSTALL.md) (details) · [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
+## How the pieces fit
+
+```
+ U.B. Funkeys (yours)  ──►  FunkeyReborn  ──►  Mods
+                             core, launcher       FunkeyReborn-Mods (extras)  ·  your own mods
+                                   ▲
+                       SDK: tools to make mods and content
+```
+
+| Repository | What it is |
+|---|---|
+| **FunkeyReborn** (this one) | The core: patcher, mod API + UI, compiler, essential mods (F8 menu, widescreen, language), Ruffle launcher, AS3 bridge, local server, test bench |
+| [SDK](https://github.com/FunkeyReborn/SDK) | For mod authors: CLI, docs, examples, level editor, HD pipeline |
+| [Mods](https://github.com/FunkeyReborn/Mods) | Extra mods and worlds: day/night, weather, seasons, cribs, comfort, HD loader, Funky Park, Ashen Hollow |
+
+## What's in this repository
+
+```
+core/       build.py (patches Main.swf, compiles mods)  modc.py  rdf.py  swfkit.py  src/ (ModAPI + UI)
+mods/       essential mods: cheatmenu (F8), widescreen, i18n
+launcher/   launcher.py (Ruffle host), AS3 bridge, web page
+server/     mpserver.py: local "Arkone" server (unique Funkey names, accounts, friends) - experimental
+testbench/  headless test bench (Ruffle + Playwright)
+docs/       install guide, troubleshooting, architecture
+```
+
+Commands: `Play_FunkeyReborn.bat` (play) · `Rebuild_mods.bat` (patch + compile mods, run it after adding or changing a mod) · `Disable_mods.bat` / `Enable_mods.bat` (vanilla game and back).
+Add a mod: put its folder or `.as` file in `FunkeyReborn\mods` (or run `Rebuild_mods.bat --mods <folder>`), rebuild, restart.
+
+Launcher options: `--no-as3` (no AS3 bridge) · `--no-mp` (no local server, 100% offline) · `--mp-debug` (log server traffic) · `--size 1600x900` · `--maximized` · `--browser <path>` · `--port 8780` · `--renderer webgl|canvas|wgpu-webgl`.
+
+## Known limits
+
+- **AS3 support is rough.** Paradox Green games (Lillytadd Tiles, Rasteroids) and user levels run on a hidden second Ruffle player through a LocalConnection bridge. They work but expect glitches. Some games need the right Funkey (Tadd for Lillytadd, Rastro for Rasteroids).
+- **The local multiplayer server is experimental.** Unique Funkey names, accounts, online profile copy and the always-online `FunkeyBot` friend work; real player-to-player games and online Rasteroids are not finished.
+- Mods are AS2 and live in the main movie, so the overlay is hidden while an AS3 minigame is on top.
+- The mod compiler supports a **subset** of ActionScript 2 (no `break`, `continue`, `try`, `switch`, classes). See the SDK docs.
+- Launcher messages are partly in French for now.
+
+## Credits
+
+- **OpenFK** by **Lako**, maintained by **GittyMac**: <https://github.com/GittyMac/OpenFK> (MIT). This project started from it.
+- **UBFunkeysRDF** by **Daleth**: <https://github.com/WeNeedCoffee/UBFunkeysRDF> (RDF format).
+- **Ruffle**: <https://ruffle.rs>. **Terra** (Node server) inspired the local server.
+- U.B. Funkeys is a property of Mattel / Radica.
+
+This project was built almost entirely by an AI (Claude, by Anthropic), directed, tested and decided by a human developer. The code is open so anyone can review and improve it.
+
+## License
+
+[MIT](LICENSE). Parts derived from OpenFK keep its copyright notice.

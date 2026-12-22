@@ -1,0 +1,244 @@
+Triche@@Cheats@@Trucos@@Cheats
+Funkeys@@Funkeys@@Funkeys@@Funkeys
+Mondes@@Worlds@@Mundos@@Welten
+Boutiques@@Shops@@Tiendas@@Läden
+Actions@@Actions@@Acciones@@Aktionen
+Graphismes@@Graphics@@Gráficos@@Grafik
+Ambiance@@Ambience@@Ambiente@@Stimmung
+Météo@@Weather@@Clima@@Wetter
+Confort@@Comfort@@Comodidad@@Komfort
+Maisons@@Houses@@Casas@@Häuser
+Mods@@Mods@@Mods@@Mods
+Journal@@Log@@Registro@@Protokoll
+Argent, noix de coco et objets@@Money, coconuts and items@@Dinero, cocos y objetos@@Geld, Kokosnüsse und Gegenstände
+Changer de Funkey en jeu@@Change your Funkey in game@@Cambia de Funkey en el juego@@Funkey im Spiel wechseln
+Choisis où te téléporter@@Choose where to teleport@@Elige adónde teletransportarte@@Wähle dein Teleportziel
+Ouvre la boutique de n'importe quel PNJ@@Open any NPC's shop@@Abre la tienda de cualquier PNJ@@Öffne den Laden jedes NPCs
+Laver le Funkey@@Wash the Funkey@@Lavar al Funkey@@Funkey waschen
+Rendu, netteté et affichage@@Rendering, sharpness and display@@Renderizado, nitidez y pantalla@@Darstellung, Schärfe und Anzeige
+Cycle jour / nuit@@Day / night cycle@@Ciclo día / noche@@Tag-/Nachtzyklus
+Pluie, neige, orage et brouillard@@Rain, snow, storms and fog@@Lluvia, nieve, tormentas y niebla@@Regen, Schnee, Gewitter und Nebel
+Chronomètre et raccourcis@@Timer and shortcuts@@Cronómetro y atajos@@Stoppuhr und Kürzel
+Plusieurs maisons (crib) par profil@@Several houses (cribs) per profile@@Varias casas (crib) por perfil@@Mehrere Häuser (Crib) pro Profil
+Mods chargés et raccourcis@@Loaded mods and shortcuts@@Mods cargados y atajos@@Geladene Mods und Kürzel
+Derniers messages du jeu (diagnostic)@@Latest game messages (diagnostics)@@Últimos mensajes del juego (diagnóstico)@@Letzte Spielmeldungen (Diagnose)
+Mod Menu@@Mod Menu@@Mod Menu@@Mod-Menü
+Mod Menu   ›   @@Mod Menu   ›   @@Mod Menu   ›   @@Mod-Menü   ›   
+ModSDK 1.1@@ModSDK 1.1@@ModSDK 1.1@@ModSDK 1.1
+MENU@@MENU@@MENÚ@@MENÜ
+Rechercher...@@Search...@@Buscar...@@Suchen...
+Prêt@@Ready@@Listo@@Bereit
+Aucun profil@@No profile@@Sin perfil@@Kein Profil
+Aucun profil chargé@@No profile loaded@@Ningún perfil cargado@@Kein Profil geladen
+Profil actif@@Active profile@@Perfil activo@@Aktives Profil
+F8 : ouvrir / fermer@@F8: open / close@@F8: abrir / cerrar@@F8: öffnen / schließen
+Entre d'abord dans la partie@@Enter the game first@@Entra primero en la partida@@Starte zuerst das Spiel
+Lance une partie d'abord@@Start a game first@@Inicia una partida primero@@Starte zuerst ein Spiel
+ pièces@@ coins@@ monedas@@ Münzen
+pièces@@coins@@monedas@@Münzen
+ARGENT@@MONEY@@DINERO@@GELD
+Argent@@Money@@Dinero@@Geld
+Solde actuel du profil@@Current balance of the profile@@Saldo actual del perfil@@Aktuelles Guthaben des Profils
+Montant@@Amount@@Cantidad@@Betrag
+Valeur utilisée par les boutons (en milliers)@@Value used by the buttons (in thousands)@@Valor usado por los botones (en miles)@@Von den Schaltflächen genutzter Wert (in Tausend)
+Définir@@Set@@Fijar@@Setzen
++ Ajouter@@+ Add@@+ Añadir@@+ Hinzufügen
+Maximum@@Maximum@@Máximo@@Maximum
+Argent défini@@Money set@@Dinero fijado@@Geld gesetzt
+Argent ajouté@@Money added@@Dinero añadido@@Geld hinzugefügt
+Argent au maximum@@Money at maximum@@Dinero al máximo@@Geld auf Maximum
+Verrouiller le solde@@Lock the balance@@Bloquear el saldo@@Guthaben sperren
+Remet 999 999 si le jeu le modifie@@Resets to 999 999 if the game changes it@@Vuelve a 999 999 si el juego lo cambia@@Setzt auf 999 999 zurück, wenn das Spiel es ändert
+Solde verrouillé@@Balance locked@@Saldo bloqueado@@Guthaben gesperrt
+Solde déverrouillé@@Balance unlocked@@Saldo desbloqueado@@Guthaben entsperrt
+NOIX DE COCO@@COCONUTS@@COCOS@@KOKOSNÜSSE
+Noix de coco@@Coconuts@@Cocos@@Kokosnüsse
+Noix de coco ajoutées@@Coconuts added@@Cocos añadidos@@Kokosnüsse hinzugefügt
+Noix de coco définies@@Coconuts set@@Cocos fijados@@Kokosnüsse gesetzt
+Utilise le même montant@@Uses the same amount@@Usa la misma cantidad@@Verwendet denselben Betrag
+OBJETS@@ITEMS@@OBJETOS@@GEGENSTÄNDE
+Débloquer tous les objets@@Unlock all items@@Desbloquear todos los objetos@@Alle Gegenstände freischalten
+Débloquer@@Unlock@@Desbloquear@@Freischalten
+ objets  -  @@ items  -  @@ objetos  -  @@ Gegenstände  -  
+ objets ajoutés@@ items added@@ objetos añadidos@@ Gegenstände hinzugefügt
+Visibles après reconnexion au profil@@Visible after logging back into the profile@@Visibles tras volver a entrar en el perfil@@Sichtbar nach erneutem Anmelden im Profil
+Profil sauvegardé@@Profile saved@@Perfil guardado@@Profil gespeichert
+Sauvegarder@@Save@@Guardar@@Speichern
+Funkey actuel : @@Current Funkey: @@Funkey actual: @@Aktueller Funkey: 
+Funkey actuel : (aucun choisi)@@Current Funkey: (none chosen)@@Funkey actual: (ninguno)@@Aktueller Funkey: (keiner gewählt)
+Funkey : @@Funkey: @@Funkey: @@Funkey: 
+  (rare)@@  (rare)@@  (raro)@@  (selten)
+  (très rare)@@  (very rare)@@  (muy raro)@@  (sehr selten)
+ Funkeys)@@ Funkeys)@@ Funkeys)@@ Funkeys)
+Clique sur un monde pour t'y téléporter@@Click a world to teleport there@@Haz clic en un mundo para teletransportarte@@Klicke auf eine Welt, um dich dorthin zu teleportieren
+Direction : @@Heading to: @@Rumbo a: @@Ziel: 
+Aller@@Go@@Ir@@Los
+La ville@@The city@@La ciudad@@Die Stadt
+Sous l'eau@@Underwater@@Bajo el agua@@Unter Wasser
+Espace@@Space@@Espacio@@Weltraum
+Course@@Racing@@Carreras@@Rennen
+Nuit@@Night@@Noche@@Nacht
+Jour@@Day@@Día@@Tag
+Verdure@@Greenery@@Verdor@@Grünland
+Royaume caché@@Hidden Realm@@Reino oculto@@Verborgenes Reich
+Île tropicale@@Tropical Island@@Isla tropical@@Tropeninsel
+Parc d'attractions@@Amusement Park@@Parque de atracciones@@Freizeitpark
+Ta maison@@Your house@@Tu casa@@Dein Haus
+Crib@@Crib@@Crib@@Crib
+Funkeystown@@Funkeystown@@Funkeystown@@Funkeystown
+Funky Park@@Funky Park@@Funky Park@@Funky Park
+TOUTES LES BOUTIQUES@@ALL SHOPS@@TODAS LAS TIENDAS@@ALLE LÄDEN
+Boutique @@Shop @@Tienda @@Laden 
+Boutique ouverte : @@Shop opened: @@Tienda abierta: @@Laden geöffnet: 
+Boutique introuvable@@Shop not found@@Tienda no encontrada@@Laden nicht gefunden
+Ouvrir@@Open@@Abrir@@Öffnen
+ boutiques)@@ shops)@@ tiendas)@@ Läden)
+ENTRETIEN DU FUNKEY@@FUNKEY CARE@@CUIDADO DEL FUNKEY@@FUNKEY-PFLEGE
+Remet la saleté à zéro@@Resets dirt to zero@@Deja la suciedad a cero@@Setzt den Schmutz auf null
+Laver@@Wash@@Lavar@@Waschen
+Le salir@@Make it dirty@@Ensuciarlo@@Schmutzig machen
+Salir@@Dirty@@Ensuciar@@Verschmutzen
+Niveau de saleté au maximum@@Dirt level at maximum@@Suciedad al máximo@@Schmutzlevel auf Maximum
+Saleté@@Dirt@@Suciedad@@Schmutz
+Niveau actuel (0 = propre, 5 = très sale)@@Current level (0 = clean, 5 = very dirty)@@Nivel actual (0 = limpio, 5 = muy sucio)@@Aktuelles Level (0 = sauber, 5 = sehr schmutzig)
+Funkey lavé@@Funkey washed@@Funkey lavado@@Funkey gewaschen
+Funkey sali@@Funkey dirtied@@Funkey ensuciado@@Funkey verschmutzt
+Lave@@Washes@@Lava@@Wäscht
+RENDU@@RENDERING@@RENDERIZADO@@DARSTELLUNG
+AFFICHAGE@@DISPLAY@@PANTALLA@@ANZEIGE
+Qualité@@Quality@@Calidad@@Qualität
+Qualité : @@Quality: @@Calidad: @@Qualität: 
+BEST lisse images et bords@@BEST smooths images and edges@@BEST suaviza imágenes y bordes@@BEST glättet Bilder und Kanten
+Netteté@@Sharpness@@Nitidez@@Schärfe
+Filtre de netteté (lourd pour le processeur)@@Sharpening filter (heavy on the CPU)@@Filtro de nitidez (pesado para la CPU)@@Schärfefilter (belastet den Prozessor)
+Netteté activée@@Sharpness on@@Nitidez activada@@Schärfe an
+Netteté désactivée@@Sharpness off@@Nitidez desactivada@@Schärfe aus
+HUD sur les bords@@HUD on the edges@@HUD en los bordes@@HUD an den Rändern
+Écarte la barre du jeu aux côtés de la fenêtre@@Moves the game bar to the sides of the window@@Lleva la barra del juego a los lados de la ventana@@Schiebt die Spielleiste an die Fensterseiten
+HUD placé sur les bords@@HUD placed on the edges@@HUD colocado en los bordes@@HUD an den Rändern platziert
+HUD au centre@@HUD in the center@@HUD en el centro@@HUD in der Mitte
+Compteur d'images/s@@FPS counter@@Contador de FPS@@FPS-Anzeige
+Affiche la fréquence réelle en haut à gauche@@Shows the real frame rate at the top left@@Muestra la frecuencia real arriba a la izquierda@@Zeigt die echte Bildrate oben links
+-- fps@@-- fps@@-- fps@@-- fps
+Légère@@Light@@Ligera@@Leicht
+Forte@@Strong@@Fuerte@@Stark
+Le jeu est dessiné en 800x600 à 30 images/s : le plein écran agrandit simplement l'image, et passer à 60 images/s accélérerait aussi le jeu (le moteur Flash n'interpole pas). Pour un vrai gain de netteté il faudrait remplacer les images des décors par des versions agrandies.@@The game is drawn at 800x600 and 30 frames/s: fullscreen simply enlarges the picture, and going to 60 frames/s would also speed the game up (the Flash engine does not interpolate). For a real gain in sharpness the backgrounds would have to be replaced by upscaled versions.@@El juego se dibuja a 800x600 y 30 imágenes/s: la pantalla completa solo agranda la imagen, y pasar a 60 imágenes/s también aceleraría el juego (el motor Flash no interpola). Para ganar nitidez de verdad habría que sustituir los fondos por versiones ampliadas.@@Das Spiel wird in 800x600 mit 30 Bildern/s gezeichnet: Vollbild vergrößert nur das Bild, und 60 Bilder/s würden das Spiel auch beschleunigen (die Flash-Engine interpoliert nicht). Für echte Schärfe müssten die Hintergründe durch hochskalierte Versionen ersetzt werden.
+CYCLE JOUR / NUIT@@DAY / NIGHT CYCLE@@CICLO DÍA / NOCHE@@TAG-/NACHTZYKLUS
+Mode@@Mode@@Modo@@Modus
+Ambiance : @@Ambience: @@Ambiente: @@Stimmung: 
+D'où vient l'heure du jeu@@Where the game time comes from@@De dónde viene la hora del juego@@Woher die Spielzeit kommt
+Heure du jeu@@Game time@@Hora del juego@@Spielzeit
+Désactivé@@Off@@Desactivado@@Aus
+désactivé@@off@@desactivado@@aus
+Heure du PC@@PC time@@Hora del PC@@PC-Zeit
+Accéléré@@Accelerated@@Acelerado@@Beschleunigt
+accéléré@@accelerated@@acelerado@@beschleunigt
+Heure fixe@@Fixed time@@Hora fija@@Feste Zeit
+Heure fixe rapide@@Quick fixed time@@Hora fija rápida@@Schnelle feste Zeit
+Durée d'une journée@@Length of a day@@Duración de un día@@Länge eines Tages
+Pour le mode « Accéléré » (minutes réelles)@@For « Accelerated » mode (real minutes)@@Para el modo « Acelerado » (minutos reales)@@Für den Modus « Beschleunigt » (echte Minuten)
+Pour le mode « Heure fixe »@@For « Fixed time » mode@@Para el modo « Hora fija »@@Für den Modus « Feste Zeit »
+EN CE MOMENT@@RIGHT NOW@@AHORA MISMO@@GERADE JETZT
+Seules les zones sont teintées@@Only the zones are tinted@@Solo se tiñen las zonas@@Nur die Zonen werden getönt
+PRÉRÉGLAGES@@PRESETS@@PRESETS@@VOREINSTELLUNGEN
+Aube@@Dawn@@Amanecer@@Morgendämmerung
+Soir@@Evening@@Tarde@@Abend
+0 = aucun effet, 100 = nuit très sombre@@0 = no effect, 100 = very dark night@@0 = sin efecto, 100 = noche muy oscura@@0 = kein Effekt, 100 = sehr dunkle Nacht
+ min@@ min@@ min@@ Min.
+ fps@@ fps@@ fps@@ fps
+Temps@@Weather@@Tiempo@@Wetter
+Aucune@@None@@Ninguno@@Keines
+MÉTÉO@@WEATHER@@CLIMA@@WETTER
+Météo : @@Weather: @@Clima: @@Wetter: 
+Météo : aucune@@Weather: none@@Clima: ninguno@@Wetter: keines
+Auto : change toutes les 20 minutes@@Auto: changes every 20 minutes@@Auto: cambia cada 20 minutos@@Auto: wechselt alle 20 Minuten
+Intensité@@Intensity@@Intensidad@@Intensität
+Nombre de gouttes / flocons et opacité@@Number of drops / flakes and opacity@@Número de gotas / copos y opacidad@@Anzahl der Tropfen / Flocken und Deckkraft
+Vent@@Wind@@Viento@@Wind
+Négatif = vers la gauche@@Negative = towards the left@@Negativo = hacia la izquierda@@Negativ = nach links
+Assombrir la zone@@Darken the zone@@Oscurecer la zona@@Zone abdunkeln
+Un peu plus sombre sous la pluie et l'orage@@A bit darker in rain and storms@@Un poco más oscuro con lluvia y tormenta@@Etwas dunkler bei Regen und Gewitter
+Éclairs@@Lightning@@Relámpagos@@Blitze
+Pendant l'orage@@During storms@@Durante las tormentas@@Bei Gewitter
+RACCOURCIS@@SHORTCUTS@@ATAJOS@@KÜRZEL
+Éclair maintenant@@Lightning now@@Relámpago ahora@@Blitz jetzt
+Déclenche un flash (orage)@@Triggers a flash (storm)@@Provoca un destello (tormenta)@@Löst einen Blitz aus (Gewitter)
+Éclair@@Flash@@Relámpago@@Blitz
+Beau temps@@Fair weather@@Buen tiempo@@Schönes Wetter
+Supprime la météo@@Removes the weather@@Quita el clima@@Entfernt das Wetter
+Dégager@@Clear@@Despejar@@Aufklaren
+CONFORT@@COMFORT@@COMODIDAD@@KOMFORT
+Chronomètre@@Timer@@Cronómetro@@Stoppuhr
+Session | temps dans ce monde (en haut)@@Session | time in this world (at the top)@@Sesión | tiempo en este mundo (arriba)@@Sitzung | Zeit in dieser Welt (oben)
+Raccourcis mondes@@World shortcuts@@Atajos de mundos@@Welt-Kürzel
+Page préc. / suiv. : autre monde@@Page Up / Down: other world@@Re Pág / Av Pág: otro mundo@@Bild auf / ab: andere Welt
+Monde précédent@@Previous world@@Mundo anterior@@Vorherige Welt
+Monde suivant@@Next world@@Mundo siguiente@@Nächste Welt
+Précédent@@Previous@@Anterior@@Zurück
+Suivant@@Next@@Siguiente@@Weiter
+Suivant ›@@Next ›@@Siguiente ›@@Weiter ›
+‹ Précédent@@‹ Previous@@‹ Anterior@@‹ Zurück
+MES MAISONS@@MY HOUSES@@MIS CASAS@@MEINE HÄUSER
+Maison @@House @@Casa @@Haus 
+Maison : @@House: @@Casa: @@Haus: 
+   - active@@   - active@@   - activa@@   - aktiv
+   [choisie]@@   [selected]@@   [elegida]@@   [gewählt]
+(libre)  -  emplacement @@(free)  -  slot @@(libre)  -  ranura @@(frei)  -  Platz 
+Ici@@Here@@Aquí@@Hier
+Créer@@Create@@Crear@@Erstellen
+Supprimer@@Delete@@Eliminar@@Löschen
+Dupliquer@@Duplicate@@Duplicar@@Duplizieren
+Dupliquer la maison actuelle@@Duplicate the current house@@Duplicar la casa actual@@Aktuelles Haus duplizieren
+Copie dans un emplacement libre@@Copies it into a free slot@@Copia en una ranura libre@@Kopiert in einen freien Platz
+Copie créée : @@Copy created: @@Copia creada: @@Kopie erstellt: 
+Nouvelle maison créée@@New house created@@Nueva casa creada@@Neues Haus erstellt
+ supprimée (copie gardée dans le profil)@@ deleted (a copy is kept in the profile)@@ eliminada (se guarda una copia en el perfil)@@ gelöscht (eine Kopie bleibt im Profil)
+Aucun emplacement libre@@No free slot@@Ninguna ranura libre@@Kein freier Platz
+Change de maison avant de supprimer celle-ci@@Switch houses before deleting this one@@Cambia de casa antes de eliminar esta@@Wechsle das Haus, bevor du dieses löschst
+Il faut garder au moins une maison@@You must keep at least one house@@Debes conservar al menos una casa@@Mindestens ein Haus muss bleiben
+Tu es déjà dans cette maison@@You are already in this house@@Ya estás en esta casa@@Du bist schon in diesem Haus
+Supprimer une maison@@Delete a house@@Eliminar una casa@@Haus löschen
+Supprime la dernière maison non active@@Deletes the last inactive house@@Elimina la última casa inactiva@@Löscht das letzte inaktive Haus
+Rien à supprimer (la maison active est protégée)@@Nothing to delete (the active house is protected)@@Nada que eliminar (la casa activa está protegida)@@Nichts zu löschen (das aktive Haus ist geschützt)
+MODS CHARGÉS@@LOADED MODS@@MODS CARGADOS@@GELADENE MODS
+Ce menu@@This menu@@Este menú@@Dieses Menü
+Ouvrir / fermer ce menu (barre du haut : déplacer)@@Open / close this menu (top bar: move)@@Abrir / cerrar este menú (barra superior: mover)@@Dieses Menü öffnen / schließen (obere Leiste: verschieben)
+Taille du menu@@Menu size@@Tamaño del menú@@Menügröße
+Réduit le panneau pour libérer le jeu@@Shrinks the panel to free up the game@@Reduce el panel para liberar el juego@@Verkleinert das Panel, um das Spiel freizugeben
+Transparence au repos@@Idle transparency@@Transparencia en reposo@@Transparenz im Ruhezustand
+Le panneau s'efface quand la souris n'est pas dessus@@The panel fades when the mouse is not over it@@El panel se desvanece cuando el ratón no está encima@@Das Panel blendet aus, wenn die Maus nicht darüber ist
+Côté@@Side@@Lado@@Seite
+Colle le panneau à gauche ou à droite@@Docks the panel to the left or right@@Fija el panel a la izquierda o a la derecha@@Dockt das Panel links oder rechts an
+Gauche@@Left@@Izquierda@@Links
+Droite@@Right@@Derecha@@Rechts
+Le mod@@The mod@@El mod@@Der Mod
+n'est pas chargé dans mods.txt.@@is not loaded in mods.txt.@@no está cargado en mods.txt.@@ist in mods.txt nicht geladen.
+Solde actuel@@Current balance@@Saldo actual@@Aktuelles Guthaben
+aucun profil@@no profile@@sin perfil@@kein Profil
+Saisons@@Seasons@@Estaciones@@Jahreszeiten
+Saisons et événements@@Seasons and events@@Estaciones y eventos@@Jahreszeiten und Events
+SAISONS@@SEASONS@@ESTACIONES@@JAHRESZEITEN
+Décor@@Decoration@@Decoración@@Dekoration
+Auto : suit la date de ton PC@@Auto: follows your PC date@@Auto: sigue la fecha de tu PC@@Auto: folgt dem PC-Datum
+Auto (date du PC)@@Auto (PC date)@@Auto (fecha del PC)@@Auto (PC-Datum)
+Hiver@@Winter@@Invierno@@Winter
+Printemps@@Spring@@Primavera@@Frühling
+Été@@Summer@@Verano@@Sommer
+Automne@@Autumn@@Otoño@@Herbst
+Halloween@@Halloween@@Halloween@@Halloween
+Noël@@Christmas@@Navidad@@Weihnachten
+Saint-Valentin@@Valentine's Day@@San Valentín@@Valentinstag
+Nouvel An@@New Year@@Año Nuevo@@Neujahr
+Quantité@@Amount@@Cantidad@@Menge
+Feuilles, flocons, pétales, confettis...@@Leaves, flakes, petals, confetti...@@Hojas, copos, pétalos, confeti...@@Blätter, Flocken, Blüten, Konfetti...
+Teinte@@Tint@@Tono@@Tönung
+Léger voile de couleur sur la zone@@A light colour wash over the zone@@Un ligero velo de color sobre la zona@@Ein leichter Farbschleier über der Zone
+Scène affichée@@Scene shown@@Escena mostrada@@Angezeigte Szene
+Seules les zones sont décorées@@Only the zones are decorated@@Solo se decoran las zonas@@Nur die Zonen werden dekoriert
+Pluie@@Rain@@Lluvia@@Regen
+Neige@@Snow@@Nieve@@Schnee
+Orage@@Storm@@Tormenta@@Gewitter
+Brouillard@@Fog@@Niebla@@Nebel
+Auto@@Auto@@Auto@@Auto
+Cendres@@Ashes@@Cenizas@@Asche
+Volcan@@Volcano@@Volcán@@Vulkan

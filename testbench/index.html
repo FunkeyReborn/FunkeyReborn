@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style>
+<script>
+window.RufflePlayer = window.RufflePlayer || {};
+window.RufflePlayer.config = { publicPath: "/ruffle/", autoplay: "on", allowScriptAccess: true, unmuteOverlay: "hidden", logLevel: "info", splashScreen: false, contextMenu: "off", letterbox: "off", warnOnUnsupportedContent: false };
+window.__fs = [];
+</script>
+<script src="/ruffle/ruffle.js"></script></head>
+<body><div id="c"></div>
+<script>
+window.addEventListener("load", () => {
+  const r = window.RufflePlayer.newest(); const p = r.createPlayer(); window.__p = p; window.send = (m) => { if (p.h_msg) p.h_msg(m); else setTimeout(() => window.send(m), 200); };
+  const q=new URLSearchParams(location.search),W=+q.get("w")||800,H=+q.get("h")||600;const c=document.getElementById("c");c.style.width=W+"px";c.style.height=H+"px";c.appendChild(p);p.style.width=W+"px";p.style.height=H+"px";
+  p.onFSCommand = (cmd, args) => { const send = window.send; window.__fs.push([cmd, String(args).slice(0, 200)]); fetch("/__host", {method: "POST", body: JSON.stringify({cmd, args})}).then(r => r.json()).then(j => { if (j.msg) send(j.msg); }); };
+  p.load({ url: "/Main.swf" });
+});
+</script></body></html>

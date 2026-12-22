@@ -1,0 +1,78 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>U.B. Funkeys</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#c{width:100vw;height:100vh}#msg{position:fixed;left:0;right:0;top:40%;text-align:center;color:#9ab;font:16px sans-serif}</style>
+<script>
+window.RufflePlayer = window.RufflePlayer || {};
+window.RufflePlayer.config = { publicPath: "/__ruffle/", autoplay: "on", allowScriptAccess: true, unmuteOverlay: "hidden",
+  splashScreen: false, contextMenu: "off", letterbox: "off", warnOnUnsupportedContent: false, logLevel: new URLSearchParams(location.search).get("log") || "warn",
+  quality: new URLSearchParams(location.search).get("q") || "high", preferredRenderer: new URLSearchParams(location.search).get("r") || undefined, showSwfDownload: false,
+  socketProxy: __MP__ ? [{ host: "a1.mattel.com", port: 80, proxyUrl: "ws://" + location.host + "/ws" }] : [] };
+</script>
+<script src="/__ruffle/ruffle.js"></script></head>
+<body><div id="c"></div><pre id="perf" style="display:none;position:fixed;left:6px;top:6px;margin:0;padding:4px 7px;background:#000b;color:#7f7;font:12px monospace;z-index:9;pointer-events:none"></pre><div id="msg">Chargement…</div>
+<script>
+window.addEventListener("load", () => {
+  const r = window.RufflePlayer.newest(), p = r.createPlayer(), box = document.getElementById("c");
+  window.__p = p; box.appendChild(p); p.style.width = "100%"; p.style.height = "100%";
+  // answers of the host are delivered in order, one by one
+  let chain = Promise.resolve();
+  function deliver(m) { return new Promise(res => { const t = () => { if (typeof p.h_msg === "function") { try { console.info("[host>game] " + String(m).slice(0, 100)); p.h_msg(m); } catch (e) {} res(); } else setTimeout(t, 100); }; t(); }); }
+  p.onFSCommand = (cmd, args) => {
+    chain = chain.then(() => { console.info("[game>host] " + cmd + " " + String(args).slice(0, 100)); return fetch("/__host", { method: "POST", body: JSON.stringify({ cmd, args: String(args) }) })
+      .then(r => r.json()).then(j => {
+        if (j.js === "fullscreen") { try { document.documentElement.requestFullscreen(); } catch (e) {} }
+        if (j.js === "windowed") { try { document.exitFullscreen(); } catch (e) {} }
+        if (j.js === "close") { window.close(); }
+        if (j.js === "as3_show") { showAS3(true); }
+        if (j.js === "as3_hide") { showAS3(false); }
+        return (j.msgs || []).reduce((pr, m) => pr.then(() => deliver(m)), Promise.resolve()); }).catch(() => {}); });
+  };
+  // ---- AS3 part (Paradox Green games, user levels): a second player runs MainAS3.swf, the page relays LocalConnection messages
+  const AS3 = __AS3__;
+  const box3 = document.createElement("div"); box3.style.cssText = "position:fixed;inset:0;pointer-events:none";
+  document.body.appendChild(box3);
+  const p3 = r.createPlayer(); if (AS3) box3.appendChild(p3); p3.style.width = "100%"; p3.style.height = "100%"; p3.style.visibility = "hidden"; window.__p3 = p3;
+  function showAS3(on) { p3.style.visibility = on ? "visible" : "hidden"; box3.style.pointerEvents = on ? "auto" : "none"; if (on) p3.focus(); else p.focus(); }
+  window.fk_lc_to_as3 = (m, a) => { console.info("[lc AS2>AS3] " + m + " " + String(a).slice(0, 120)); try { p3.lc_in(m, a); } catch (e) { console.warn("lc_in failed " + e); } };          // AS2 -> AS3
+  window.fk_as3_to_as2 = (m, a) => { console.info("[lc AS3>AS2] " + m + " " + String(a).slice(0, 120)); try { p.h_lc(m, a); } catch (e) { console.warn("h_lc failed " + e); } };           // AS3 -> AS2
+  window.as3_loaded = () => { console.info("[as3_loaded]"); return deliver('<?xml version="1.0" encoding="UTF-8"?><commands><as3_loaded id="1" path="MainAS3.swf" result="0" err="" /></commands>'); };
+  window.save_image = () => {};
+  if (AS3) p3.load({ url: "/as3shell.swf" });
+  // right click: OpenFK forwards it to the game as <rightclick x y/>
+  box.addEventListener("contextmenu", e => {
+    e.preventDefault();
+    const b = p.getBoundingClientRect(), s = Math.min(b.width / 800, b.height / 600);
+    const x = Math.round((e.clientX - b.left - (b.width - 800 * s) / 2) / s), y = Math.round((e.clientY - b.top - (b.height - 600 * s) / 2) / s);
+    deliver('<rightclick x="' + x + '" y="' + y + '" />');
+  });
+  setInterval(() => { fetch("/__ping", { method: "POST", body: "{}" }).catch(() => {}); }, 2000);
+
+  // ---- Ruffle warnings/errors go to launcher.log (texture problems, unsupported things...)
+  (function () { let n = 0, seen = {};
+    ["warn", "error"].forEach(k => { const o = console[k].bind(console);
+      console[k] = function () { o.apply(null, arguments);
+        try { const m = Array.prototype.map.call(arguments, x => String(x)).join(" ").slice(0, 300); if (seen[m] || n > 300) return; seen[m] = 1; n++;
+          fetch("/__host", { method: "POST", body: JSON.stringify({ cmd: "perf", args: "[" + k + "] " + m }) }); } catch (e) {} }; }); })();
+  // ---- perf: F9 shows fps + GPU; a summary goes to launcher.log every 5 s
+  let gpu = "?";
+  try { const g = document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl");
+    const e = g.getExtension("WEBGL_debug_renderer_info"); gpu = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER); } catch (e) {}
+  const pe = document.getElementById("perf"); let last = performance.now(), n = 0, acc = 0, worst = 0, slow = 0, t0 = last, shown = false;
+  fetch("/__host", { method: "POST", body: JSON.stringify({ cmd: "perf", args: "GPU: " + gpu + " | quality=" + (window.RufflePlayer.config.quality) }) });
+  (function tick(t) {
+    const d = t - last; last = t; n++; acc += d; if (d > worst) worst = d; if (d > 45) slow++;
+    if (t - t0 >= 1000) {
+      const fps = Math.round(n * 1000 / (t - t0));
+      if (shown) pe.textContent = fps + " fps | pire image " + Math.round(worst) + " ms | " + slow + " images > 45 ms\n" + gpu;
+      window.__perf = { fps, worst, slow }; t0 = t; n = 0; worst = 0; slow = 0;
+    }
+    requestAnimationFrame(tick);
+  })(performance.now());
+  let hist = [];
+  setInterval(() => { if (window.__perf) { hist.push(window.__perf.fps); if (hist.length >= 5) { const a = hist.reduce((x, y) => x + y, 0) / hist.length;
+    fetch("/__host", { method: "POST", body: JSON.stringify({ cmd: "perf", args: "fps moyen " + a.toFixed(1) + " min " + Math.min(...hist) + " max " + Math.max(...hist) }) }); hist = []; } } }, 1000);
+  window.addEventListener("keydown", e => { if (e.key === "F9") { shown = !shown; pe.style.display = shown ? "block" : "none"; e.preventDefault(); } });
+  p.load({ url: "/Main.swf" });
+  setTimeout(() => { document.getElementById("msg").remove(); p.focus(); }, 3000);
+  window.addEventListener("focus", () => p.focus());
+});
+</script></body></html>

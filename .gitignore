@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.bak
+*.orig
+launcher.log
+launcher/ruffle/
+launcher/profile/
+hd/realesrgan/
+.idea/
+.vs/
