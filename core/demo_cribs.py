@@ -91,6 +91,17 @@ def nsis_inflate(d):
     return bytes(out)
 
 
+def plain(b):
+    """a jpeg without the notes (APP11) that some programs add when they copy a picture"""
+    i = 2; out = b[:2]
+    if b[:3] != b'\xff\xd8\xff': return b
+    while b[i:i + 1] == b'\xff' and b[i + 1:i + 2] != b'\xda' and i + 4 < len(b):
+        n = int.from_bytes(b[i + 2:i + 4], 'big') + 2
+        if b[i + 1] != 0xeb: out += b[i:i + n]
+        i += n
+    return out + b[i:]
+
+
 def blobs(src):
     """the files of the demo: of its folder, or of its installer (NSIS, each file deflated on its own)"""
     if os.path.isdir(src):
@@ -120,7 +131,7 @@ def edit(game, src=None):
     if src:
         found = {}
         for b in blobs(src):
-            n = FILES.get(hashlib.sha1(b).hexdigest())
+            b = plain(b); n = FILES.get(hashlib.sha1(b).hexdigest())
             if n: found[n] = b
         if len(found) != len(NAMES): raise ValueError('this is not the demo of March 2009: %d of its %d files found' % (len(found), len(NAMES)))
         os.makedirs(misc, exist_ok=True)

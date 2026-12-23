@@ -77,6 +77,7 @@ def deflate(b, *a): z = zlib.compressobj(9, zlib.DEFLATED, -15, *a); return z.co
 rnd = random.Random(1); text = b''.join(rnd.choice([b'funkey ', b'crib ', b'town, ', bytes([rnd.randrange(256)])]) for _ in range(9000))
 check('inflate: own and fixed codes', demo_cribs.nsis_inflate(deflate(text)) == text and demo_cribs.nsis_inflate(deflate(text, 9, zlib.Z_FIXED)) == text)
 raw = bytes(range(256)); check('inflate: stored block without its check', demo_cribs.nsis_inflate(b'\0' + (256).to_bytes(2, 'little') + raw + deflate(text)) == raw + text)
+jpg = b'\xff\xd8' + b'\xff\xe0\0\4ab' + b'\xff\xda\0\2data'; check('notes added to a picture are ignored', demo_cribs.plain(jpg[:8] + b'\xff\xeb\0\5abc' + jpg[8:]) == jpg == demo_cribs.plain(jpg))
 try: demo_cribs.edit(g, os.path.join(HERE, 'src')); good = False
 except (ValueError, OSError): good = True
 check('another folder is refused', good)
