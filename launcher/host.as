@@ -25,4 +25,40 @@ ModAPI.on("frame", function () {                     // AS2 -> AS3: replace send
         }
     }
 });
+// ---- the real USB hub (launcher/hub.py): a toy put on it becomes the Funkey of the player.
+// FKHub.state: "off" | "driver" | "denied" | "on";  toy = its number, id = the Funkey it stands for, linked = given to another Funkey
+_global.FKHub = { state: "off", toy: "", id: "", linked: false, want: "" };
+RH.hub = function (state, toy, id, linked) {
+    var before = FKHub.id;
+    FKHub.state = state;
+    FKHub.toy = toy;
+    FKHub.id = id;
+    FKHub.linked = (linked == "1");
+    // an empty hub at the start does not take away the Funkey chosen in the menu
+    if (id != "" && id != before && !(id == "FFFFFFF0" && before == "")) { FKHub.want = id; }
+    if (id == "") { FKHub.want = ""; }
+    ModAPI.emit("hub", FKHub);
+    return "ok";
+};
+RH.hubApply = function () {
+    var id = FKHub.want;
+    var dm = _level0.DataMng;
+    if (id == "" || !dm.getFunkeyData("FFFFFFF0")) { return; }
+    if (!dm.getFunkeyData(id)) {
+        FKHub.want = "";
+        ModAPI.emit("hubunknown", id);
+        return;
+    }
+    // like the original: not in the middle of a mini-game, it waits for the end
+    if (utils.storages.CStaticStorage.getData("playing_game")) { return; }
+    FKHub.want = "";
+    ModAPI.setFunkey(id);
+};
+FKHub.link = function (id) { flash.external.ExternalInterface.call("fk_hub_link", id); };
+RH.hubN = 0;
+ModAPI.on("frame", function () {
+    RH.hubN++;
+    if (RH.hubN % 10 == 0 && FKHub.want != "") { RH.hubApply(); }
+});
+flash.external.ExternalInterface.addCallback("h_hub", null, RH.hub);
 ModAPI.register({ name: "rufflehost", version: "1.0" });

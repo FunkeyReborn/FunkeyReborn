@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '${{ matrix.python }}' }
       - run: python core/test_core.py
+      - run: python launcher/test_hub.py
       - run: python server/selftest.py
       - run: python server/test_games.py
       - run: python server/test_launcher_mp.py

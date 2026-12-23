@@ -5,6 +5,7 @@
  - serves the game files (Game\\ with your mods and HD images) and Ruffle (downloaded once into .\\ruffle)
  - answers the game's FSCommands like OpenFK does: load / save (real files in Game\\data, RDF format), createuser,
    loaded, checkupdate, ... Saves keep a <file>.rdf.bak of the version before the first save of the session.
+ - reads the real U.B. Funkeys USB hub when one is plugged in (hub.py, docs/HUB.md; --no-hub turns it off)
  - opens Edge/Chrome in "app" mode (own profile in .\\profile) and stops when the window is closed.
 AS3 part (Paradox Green mini games, user levels): handled by a second hidden player + LocalConnection relay (docs/07-as3-bridge.md); --no-as3 turns it off.
 """
@@ -18,6 +19,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'core'))      # rdf codec
 sys.path.insert(0, os.path.join(HERE, '..', 'server'))    # local multiplayer server
 import rdf
 import mpserver, mpnet, fkplugins
+import hub
 
 RUFFLE_URL = 'https://registry.npmjs.org/@ruffle-rs/ruffle/-/ruffle-0.8.0.tgz'
 args = [a for a in sys.argv[1:]]
@@ -30,7 +32,7 @@ def opt(name, default=None, flag=False):
 NO_WINDOW = opt('--no-window', flag=True); MAXIMIZED = opt('--maximized', flag=True)
 opt('--as3', flag=True); AS3 = not opt('--no-as3', flag=True); MP = not opt('--no-mp', flag=True); MPDEBUG = opt('--mp-debug', flag=True)     # the AS3 bridge is on by default
 MPHOST = opt('--host', flag=True); MPJOIN = opt('--join', None); MPPW = opt('--password', None); MPNAME = opt('--name', None); MPMAX = opt('--max-players', None)
-MPPORT = opt('--mp-port', None); DEDICATED = opt('--server', flag=True); MENU = opt('--menu', flag=True)
+MPPORT = opt('--mp-port', None); DEDICATED = opt('--server', flag=True); USBHUB = not opt('--no-hub', flag=True); MENU = opt('--menu', flag=True)
 RENDERER = opt('--renderer', None); QUALITY = opt('--quality', None); SIZE = opt('--size', None); PORT = int(opt('--port', '8765')); BROWSER = opt('--browser', None)
 LAUNCHER_ID = os.urandom(8).hex()        # a server recognizes the connections of one player by it
 GAME = os.path.abspath(args[0] if args else os.environ.get('FK_GAME') or os.path.join(HERE, '..', '..'))   # FunkeyReborn\launcher -> game folder
@@ -368,6 +370,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(s):
         p0 = s.path.split('?')[0]
         if p0 in ('/menu', '/menu.html'): return s.send_file(os.path.join(WEB, 'multiplayer.html'), 'text/html; charset=utf-8')
+        if p0 == '/__hub':                                 # the page waits here for the next change on the USB hub
+            m = re.search(r'n=(\d+)', s.path); d = MPS.get('usb')
+            return s.json(d.wait(int(m.group(1)) if m else 0) if d else {'n': 0, 'state': 'disabled', 'toy': '', 'id': '', 'linked': False})
         if p0 == '/__mp/discover': return s.json({'servers': mpnet.discover(1.2), 'ips': mpnet.local_ips(), 'mode': MPS['mode']})
         if p0 == '/__mp/status': return s.json(mp_status())
         if p0 == '/__mp/state': return s.json(mp_action('state', {}))
@@ -394,6 +399,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             try: b = json.loads(body)
             except Exception: b = {}
             return s.json(mp_action(s.path[6:], b))
+        if s.path == '/__hub':
+            try: f = json.loads(body).get('id', '')
+            except Exception: f = None
+            ok = MPS.get('usb') and isinstance(f, str) and re.fullmatch(r'([0-9A-Fa-f]{8})?', f) and MPS['usb'].link(f.upper()); return s.json({'ok': bool(ok)})
         if s.path == '/__ping':
             STATE['ping'] = time.time(); STATE['seen'] = True; r = b'{}'
         else:
@@ -468,6 +477,7 @@ def main():
     elif MP and MPHOST:
         net = start_hosting({'name': MPNAME, 'password': MPPW, 'max_players': int(MPMAX) if MPMAX else None, 'port': int(MPPORT) if MPPORT else None}); MPS['chosen'] = True
         print('Hosting "%s": friends join with %s' % (net.info()['name'], '  '.join('%s:%d' % (ip, net.port) for ip in mpnet.local_ips())), flush=True)
+    if USBHUB: MPS['usb'] = hub.Hub(os.path.join(GAME, 'data', 'hub.json'), log); MPS['usb'].start()        # the real USB hub, when there is one
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     print('Server: ' + url + '   (game: ' + GAME + ')', flush=True); log('start', url, GAME)
     proc = None
@@ -497,6 +507,7 @@ def main():
         if os.name == 'nt': subprocess.run(['taskkill', '/F', '/T', '/PID', str(proc.pid)], capture_output=True)
         else: proc.terminate()
     if MPS['net']: MPS['net'].stop()
+    if MPS.get('usb'): MPS['usb'].stop(); MPS['usb'].join(2.5)
     srv.shutdown(); log('stop')
 
 if __name__ == '__main__': main()

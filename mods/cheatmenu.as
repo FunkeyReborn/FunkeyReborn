@@ -179,6 +179,109 @@ CheatMenu.find = function (q) {
 
 // ---- shops (NPC marts): any mart from marts.rdf can be opened from anywhere
 CheatMenu.marts = "@MARTS@".split(";");
+// ---- things added by packs (Studio): rows of the game data that are not in the lists above
+CheatMenu.pkItems = [];
+CheatMenu.pkZones = [];
+CheatMenu.pkOff = 0;
+CheatMenu.pkDone = false;
+CheatMenu.rowsOf = function (x) {
+    if (!x) { return []; }
+    return x.parentNode.childNodes;
+};
+CheatMenu.packs = function () {
+    var dm = _level0.DataMng;
+    if (CheatMenu.pkDone || !dm || !dm.getZoneData("city") || !dm.getFunkeyData("FFFFFFF0")) { return; }
+    CheatMenu.pkDone = true;
+    var c = CheatMenu.rowsOf(dm.getFunkeyData("FFFFFFF0").xmlData);
+    var i = c.length - 1;
+    // yours come first in the list
+    while (i >= 0) {
+        var a = c[i].attributes;
+        if (a.mod) {
+            var s = ["", "", ""];
+            s[Number(a.rarity)] = a.id;
+            CheatMenu.fk.unshift(a.name + "||" + s.join("|"));
+        }
+        i--;
+    }
+    c = CheatMenu.rowsOf(dm.getItemData("1a").xmlData);
+    i = c.length - 1;
+    while (i >= 0) {
+        if (c[i].attributes.mod) { CheatMenu.pkItems.push(c[i].attributes.id); }
+        i--;
+    }
+    c = CheatMenu.rowsOf(dm.getMartData("1").xmlData);
+    i = 0;
+    while (i < c.length) {
+        var m = c[i].attributes;
+        if (m.mod) {
+            var nm = dm.getMessageData("mart_" + m.id).xmlData.attributes.txt;
+            if (!nm) { nm = "Pack"; }
+            CheatMenu.marts.unshift(m.id + "|" + nm + "|" + m.url + "|coins|" + m["show-items"]);
+        }
+        i++;
+    }
+    var known = ",city,lava,underwater,space,island,racer,stand,rib,night,day,realm,ssl,green,testzone,ashen,";
+    c = CheatMenu.rowsOf(dm.getZoneData("city")._xData);
+    i = 0;
+    while (i < c.length) {
+        var z = c[i].attributes;
+        if (z.id && known.indexOf("," + z.id + ",") < 0) { CheatMenu.pkZones.push({ id: z.id, name: z.name }); }
+        i++;
+    }
+};
+CheatMenu.pkGive = function () {
+    if (!CheatMenu.hasUser()) { CheatMenu.toast(CheatMenu.tr("Aucun profil chargé"), UI.C.bad); return; }
+    ModAPI.giveItems(CheatMenu.pkItems);
+    var menu = ModAPI.child(_level0.User.data_xml, "menu");
+    var c = ModAPI.child(menu, "items").childNodes;
+    var ids = "," + CheatMenu.pkItems.join(",") + ",";
+    var i = 0;
+    while (i < c.length) {
+        var a = c[i].attributes;
+        if (ids.indexOf("," + a.id + ",") >= 0 && Number(a.total) < 5) { a.total = "5"; }
+        i++;
+    }
+    ModAPI.saveProfile();
+    CheatMenu.toast(CheatMenu.pkItems.length + CheatMenu.tr(" objets ajoutés"), UI.C.ok);
+};
+// ---- the real USB hub (launcher/hub.py, _global.FKHub)
+CheatMenu.hubRefresh = function () {
+    if (!CheatMenu.hubSub) { return; }
+    var h = _global.FKHub;
+    var s = CheatMenu.tr("Aucun portail branché");
+    if (h.state == "driver") { s = CheatMenu.tr("Portail trouvé, pilote à installer (voir docs/HUB.md)"); }
+    if (h.state == "denied") { s = CheatMenu.tr("Portail déjà utilisé par un autre programme"); }
+    var toy = false;
+    if (h.state == "on") {
+        s = CheatMenu.tr("Portail prêt : pose un Funkey dessus");
+        if (h.toy != "") {
+            toy = true;
+            var f = _level0.DataMng.getFunkeyData(h.id);
+            s = CheatMenu.tr("Sur le portail : ") + (f ? f.name : CheatMenu.tr("jouet inconnu")) + "  (" + h.toy + ")";
+        }
+    }
+    CheatMenu.hubSub.text = s;
+    CheatMenu.hubLink._visible = toy && !h.linked;
+    CheatMenu.hubFree._visible = toy && h.linked;
+};
+ModAPI.on("hub", function () { CheatMenu.hubRefresh(); });
+ModAPI.on("hubunknown", function () { CheatMenu.toast(CheatMenu.tr("Ce jouet n'est pas dans le jeu : associe-le à un Funkey (F8, Actions)"), UI.C.bad); });
+// two more cards on the page of the worlds
+CheatMenu.pkWorlds = function () {
+    var k = 0;
+    while (k < 2) {
+        var c = CheatMenu.pkCards[k];
+        var z = CheatMenu.pkZones[CheatMenu.pkOff + k];
+        c.btn._visible = (z != undefined);
+        c.name.text = z ? z.name : "";
+        c.sub.text = z ? CheatMenu.tr("Ajouté") : "";
+        CheatMenu.zIds[13 + k] = z.id;
+        CheatMenu.zNames[13 + k] = z.name;
+        k++;
+    }
+    CheatMenu.pkMore._visible = CheatMenu.pkZones.length > 2;
+};
 CheatMenu.shopQuery = "";
 CheatMenu.shopPage = 0;
 CheatMenu.shopView = [];
@@ -249,6 +352,14 @@ CheatMenu.zAcc = "@ZACC@".split(";");
 CheatMenu.logs = [];
 CheatMenu.accessList = function (z) {
     var i = 0;
+    // what the game itself uses: packs add their Funkeys there
+    var x = _level0.DataMng.getZoneData(z)._xData;
+    if (x) {
+        var c = ModAPI.child(x, "access").childNodes;
+        var o = [];
+        while (i < c.length) { if (c[i].attributes.id) { o.push(c[i].attributes.id); } i++; }
+        return o;
+    }
     while (i < CheatMenu.zAcc.length) {
         var p = CheatMenu.zAcc[i].split(":");
         if (p[0] == z) { return p[1].split(","); }
@@ -387,14 +498,7 @@ CheatMenu.pick = function (slot, rar) {
     var g = CheatMenu.fk[CheatMenu.fkView[vi]].split("|");
     var id = g[2 + rar];
     if (id == "") { return; }
-    var sm = _level0.screenMng_mc;
-    if (_level0.User && sm && sm.getScreenByType("zone")) {
-        // in a world: User.setBittyByte already notifies the open screens (updateBittyByte), no reload needed
-        _level0.User.setBittyByte(id);
-    } else {
-        // main menu: same message the USB hub / OpenFK sends when a Funkey is plugged in
-        _level0.msg = '<bitybyte id="' + id + '00000000"/>';
-    }
+    ModAPI.setFunkey(id);
     var lab = ["", CheatMenu.tr("  (rare)"), CheatMenu.tr("  (très rare)")];
     CheatMenu.fkCur.text = CheatMenu.tr("Funkey actuel : ") + g[0] + lab[rar];
     CheatMenu.toast(CheatMenu.tr("Funkey : ") + g[0] + lab[rar], UI.C.ok);
@@ -403,6 +507,7 @@ CheatMenu.pick = function (slot, rar) {
 CheatMenu.build = function () {
     var win = UI.window(ModAPI.top, "cheatwin", 50, 20, 700, 550, 190);
     CheatMenu.win = win;
+    CheatMenu.packs();
     win.place();
     var sd = win.side;
     var c = win.content;
@@ -584,6 +689,25 @@ CheatMenu.build = function () {
         wq++;
     }
     r = ModAPI.newClip(p, "kw", 0, 0);
+    // worlds made with the level editor
+    CheatMenu.pkCards = [];
+    while (wq < 15) {
+        wx = (wq % 5) * 93;
+        wy = 22 + Math.floor(wq / 5) * 124;
+        var pc = {};
+        pc.btn = UI.button(p, "w" + wq, wx, wy, 88, 114, "", function () { CheatMenu.goWorld(this.idx); }, "secondary");
+        pc.btn.idx = wq;
+        pc.name = UI.label(p, "wn" + wq, wx, wy + 34, 88, "", 10, UI.C.text, true, "center");
+        pc.sub = UI.label(p, "ws" + wq, wx, wy + 82, 88, "", 9, UI.C.muted, false, "center");
+        CheatMenu.pkCards.push(pc);
+        wq++;
+    }
+    CheatMenu.pkMore = UI.button(p, "more", 352, -8, 110, 24, CheatMenu.tr("Suivant ›"), function () {
+        CheatMenu.pkOff += 2;
+        if (CheatMenu.pkOff >= CheatMenu.pkZones.length) { CheatMenu.pkOff = 0; }
+        CheatMenu.pkWorlds();
+    }, "ghost");
+    CheatMenu.pkWorlds();
     r.keys = "monde zone world lava space island night day realm city crib maison teleport";
     R.push(r);
 
@@ -631,6 +755,29 @@ CheatMenu.build = function () {
     }, "secondary");
     R.push(r);
     a1.finish();
+    var a3 = UI.group(p, "a3", 0, 190, 462, CheatMenu.tr("PORTAIL USB"));
+    r = a3.row(CheatMenu.tr("Ton vrai portail"), " ", "portail usb hub jouet toy figurine");
+    CheatMenu.hubSub = r.sub;
+    R.push(r);
+    r = a3.row(CheatMenu.tr("Associer le jouet"), CheatMenu.tr("Le jouet posé devient ton Funkey actuel"), "associer link jouet funkey");
+    CheatMenu.hubLink = CheatMenu.btn(r, "hl", 340, 108, CheatMenu.tr("Associer"), function () {
+        FKHub.link(_level0.User.oBittyByte.id);
+        CheatMenu.toast(CheatMenu.tr("Jouet associé à : ") + _level0.User.oBittyByte.name, UI.C.ok);
+    }, "primary");
+    CheatMenu.hubFree = CheatMenu.btn(r, "hf", 340, 108, CheatMenu.tr("Annuler"), function () {
+        FKHub.link("");
+        CheatMenu.toast(CheatMenu.tr("Le jouet redevient lui-même"), UI.C.ok);
+    }, "secondary");
+    R.push(r);
+    a3.finish();
+    CheatMenu.hubRefresh();
+    if (CheatMenu.pkItems.length > 0) {
+        var a2 = UI.group(p, "a2", 0, 316, 462, "PACKS");
+        r = a2.row(CheatMenu.tr("Objets de tes packs"), CheatMenu.pkItems.length + CheatMenu.tr(" objets, visibles après reconnexion au profil"), "pack objets items studio");
+        CheatMenu.btn(r, "pk", 340, 108, CheatMenu.tr("Recevoir"), function () { CheatMenu.pkGive(); }, "primary");
+        R.push(r);
+        a2.finish();
+    }
 
     // ================= page 5 : GRAPHISMES =================
     p = CheatMenu.pages[5];

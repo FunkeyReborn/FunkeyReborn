@@ -20,6 +20,8 @@ Running from a git clone works too (clone into the game folder, system Python 3 
 
 More: [docs/INSTALL.md](docs/INSTALL.md) (details) · [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
+**Got the real USB hub and toys?** They work here too, without the driver of 2007: [docs/HUB.md](docs/HUB.md).
+
 ## How the pieces fit
 
 ```
@@ -49,7 +51,7 @@ docs/       install guide, troubleshooting, architecture
 Commands: `Play_FunkeyReborn.bat` (play) · `Rebuild_mods.bat` (patch + compile mods, run it after adding or changing a mod) · `Disable_mods.bat` / `Enable_mods.bat` (vanilla game and back).
 Add a mod: put its folder or `.as` file in `FunkeyReborn\mods` (or run `Rebuild_mods.bat --mods <folder>`), rebuild, restart.
 
-Launcher options: `--no-as3` (no AS3 bridge) · `--no-mp` (no local server, 100% offline) · `--mp-debug` (log server traffic) · `--size 1600x900` · `--maximized` · `--browser <path>` · `--port 8780` · `--renderer webgl|canvas|wgpu-webgl`.
+Launcher options: `--no-as3` (no AS3 bridge) · `--no-mp` (no local server, 100% offline) · `--no-hub` (ignore the USB hub) · `--mp-debug` (log server traffic) · `--size 1600x900` · `--maximized` · `--browser <path>` · `--port 8780` · `--renderer webgl|canvas|wgpu-webgl`.
 
 ## Known limits
 

@@ -264,3 +264,22 @@ Hors ligne@@Offline@@Sin conexión@@Offline
 Connexion...@@Connecting...@@Conectando...@@Verbinde...
 Connexion en cours, réessaie dans quelques secondes@@Connecting, try again in a few seconds@@Conectando, inténtalo en unos segundos@@Verbindung läuft, versuch es gleich noch mal
 Ascenseur d'Angus : il faut un familier (en vente au labo)@@Angus' Elevator: you need a familiar (sold in the lab)@@Ascensor de Angus: necesitas un familiar (en el laboratorio)@@Angus' Aufzug: du brauchst einen Vertrauten (im Labor)
+Ajouté@@Added@@Añadido@@Hinzugefügt
+Objets de tes packs@@Items of your packs@@Objetos de tus packs@@Gegenstände deiner Packs
+ objets, visibles après reconnexion au profil@@ items, shown after you log in again@@ objetos, visibles al volver a entrar en el perfil@@ Gegenstände, nach erneuter Anmeldung sichtbar
+Recevoir@@Receive@@Recibir@@Erhalten
+PORTAIL USB@@USB HUB@@PORTAL USB@@USB-PORTAL
+Ton vrai portail@@Your real hub@@Tu portal real@@Dein echtes Portal
+Aucun portail branché@@No hub plugged in@@Ningún portal conectado@@Kein Portal angeschlossen
+Portail trouvé, pilote à installer (voir docs/HUB.md)@@Hub found, driver needed (see docs/HUB.md)@@Portal encontrado, falta el controlador (docs/HUB.md)@@Portal gefunden, Treiber fehlt (siehe docs/HUB.md)
+Portail déjà utilisé par un autre programme@@The hub is used by another program@@Otro programa está usando el portal@@Das Portal wird von einem anderen Programm benutzt
+Portail prêt : pose un Funkey dessus@@Hub ready: put a Funkey on it@@Portal listo: pon un Funkey encima@@Portal bereit: stell einen Funkey darauf
+Sur le portail : @@On the hub: @@En el portal: @@Auf dem Portal: 
+jouet inconnu@@unknown toy@@juguete desconocido@@unbekanntes Spielzeug
+Ce jouet n'est pas dans le jeu : associe-le à un Funkey (F8, Actions)@@This toy is not in the game: link it to a Funkey (F8, Actions)@@Este juguete no está en el juego: asígnale un Funkey (F8, Acciones)@@Dieses Spielzeug ist nicht im Spiel: verbinde es mit einem Funkey (F8, Aktionen)
+Associer le jouet@@Link the toy@@Asignar el juguete@@Spielzeug verbinden
+Le jouet posé devient ton Funkey actuel@@The toy on the hub becomes your current Funkey@@El juguete del portal será tu Funkey actual@@Das Spielzeug auf dem Portal wird dein aktueller Funkey
+Associer@@Link@@Asignar@@Verbinden
+Jouet associé à : @@Toy linked to: @@Juguete asignado a: @@Spielzeug verbunden mit: 
+Annuler@@Undo@@Deshacer@@Zurücksetzen
+Le jouet redevient lui-même@@The toy is itself again@@El juguete vuelve a ser él mismo@@Das Spielzeug ist wieder es selbst

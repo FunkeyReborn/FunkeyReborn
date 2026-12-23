@@ -97,6 +97,17 @@ if (!_global.ModAPI) {
         items.appendChild(n);
         return true;
     };
+    // the player becomes this Funkey (id of funkeys.rdf), in a world or in the main menu
+    ModAPI.setFunkey = function (id) {
+        if (_level0.User.data_xml && _level0.screenMng_mc.getTop().type != "main_menu") {
+            // User.setBittyByte tells the open screens by itself
+            _level0.User.setBittyByte(id);
+            return;
+        }
+        // same message as the USB hub / OpenFK.  Main.swf puts the id read in customF.txt (another launcher's file) over it: not here
+        _level0.customFunkeyCode = "00000000";
+        _level0.msg = '<bitybyte id="' + id + '00000000"/>';
+    };
     // give many ids (array); returns how many were added, then saves the profile
     ModAPI.giveItems = function (ids) {
         var added = 0;
