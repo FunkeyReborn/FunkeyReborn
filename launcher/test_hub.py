@@ -9,6 +9,9 @@ def check(what, ok, info=''):
     print(('  ok   ' if ok else '  FAIL ') + what + ('' if ok else '   ' + repr(info))); bad += not ok
 def put(v):
     with open(F + '.new', 'w') as f: f.write(v)
+    for i in range(50):     # Windows refuses while the file is being read
+        try: return os.replace(F + '.new', F)
+        except PermissionError: time.sleep(0.02)
     os.replace(F + '.new', F)
 def until(h, **want):
     end = time.time() + 6
