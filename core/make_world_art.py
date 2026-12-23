@@ -42,7 +42,19 @@ def finish(im, path):
     m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, W - 1, H - 1), 14, fill=255)
     out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); out.paste(im, (0, 0), m); out.save(path)
 
+def room(game, folder, tile, box, path):
+    """a piece of a room of the game: zones/<folder>/<row>_<column>.jpg"""
+    im = Image.new('RGBA', (box[2] - box[0], box[3] - box[1])); d = os.path.join(game, 'zones', folder)
+    if not os.path.isdir(d): return
+    for f in os.listdir(d):
+        r, _, c = f[:-4].partition('_')
+        if f.endswith('.jpg') and r.isdigit() and c.isdigit():
+            with Image.open(os.path.join(d, f)) as t: im.paste(t.convert('RGBA'), (int(c) * tile[0] - box[0], int(r) * tile[1] - box[1]))
+    finish(im, path)
+
 def make(game, out):
+    room(game, 'ssl_map', (500, 367), (517, 0, 1438, 652), os.path.join(out, 'world_ssl.png'))
+    room(game, 'royalton_map', (500, 350), (527, 1096, 2275, 2334), os.path.join(out, 'world_rib.png'))
     g = lambda n: os.path.join(game, 'misc', n)
     cx, cy = W * S // 2, int(H * S * 0.5)
     # city

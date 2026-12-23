@@ -250,6 +250,8 @@ Le serveur local est intégré au jeu@@The local server is built into the game@@
 Connexion@@Connection@@Conexión@@Verbindung
 Automatique, avec le nom de ton profil@@Automatic, with your profile name@@Automática, con el nombre de tu perfil@@Automatisch, mit deinem Profilnamen
 Rejoindre un serveur@@Join a server@@Unirse a un servidor@@Einem Server beitreten
+Panel admin@@Admin panel@@Panel de administración@@Admin-Bereich
+Comptes, mini-jeux et journal du serveur local@@Accounts, mini-games and log of the local server@@Cuentas, minijuegos y registro del servidor local@@Konten, Minispiele und Protokoll des lokalen Servers
 Celui d'un ami ou de la communauté@@A friend's or a community one@@El de un amigo o de la comunidad@@Von Freunden oder der Community
 Rejoindre@@Join@@Unirse@@Beitreten
 Revenir au serveur local@@Back to the local server@@Volver al servidor local@@Zurück zum lokalen Server
@@ -265,6 +267,8 @@ Connexion...@@Connecting...@@Conectando...@@Verbinde...
 Connexion en cours, réessaie dans quelques secondes@@Connecting, try again in a few seconds@@Conectando, inténtalo en unos segundos@@Verbindung läuft, versuch es gleich noch mal
 Ascenseur d'Angus : il faut un familier (en vente au labo)@@Angus' Elevator: you need a familiar (sold in the lab)@@Ascensor de Angus: necesitas un familiar (en el laboratorio)@@Angus' Aufzug: du brauchst einen Vertrauten (im Labor)
 Ajouté@@Added@@Añadido@@Hinzugefügt
+Avec son ascenseur@@With its elevator@@Con su ascensor@@Mit seinem Aufzug
+Le hall@@The hall@@El vestíbulo@@Die Halle
 Objets de tes packs@@Items of your packs@@Objetos de tus packs@@Gegenstände deiner Packs
  objets, visibles après reconnexion au profil@@ items, shown after you log in again@@ objetos, visibles al volver a entrar en el perfil@@ Gegenstände, nach erneuter Anmeldung sichtbar
 Recevoir@@Receive@@Recibir@@Erhalten

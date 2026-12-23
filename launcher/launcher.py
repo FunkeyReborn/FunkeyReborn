@@ -18,7 +18,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..', 'core'))      # rdf codec
 sys.path.insert(0, os.path.join(HERE, '..', 'server'))    # local multiplayer server
 import rdf, abcpatch
-import mpserver, mpnet, fkplugins
+import mpserver, mpnet, fkplugins, adminpanel
 import hub, ifunk
 
 RUFFLE_URL = 'https://registry.npmjs.org/@ruffle-rs/ruffle/-/ruffle-0.8.0.tgz'
@@ -302,6 +302,8 @@ def host(cmd, argstr):
 
 # ------------------------------------------------------------------ http
 mimetypes.add_type('application/wasm', '.wasm'); mimetypes.add_type('application/javascript', '.js')
+log = adminpanel.RingLog(log)            # the admin panel shows the last lines
+
 mimetypes.add_type('application/x-shockwave-flash', '.swf')
 
 
@@ -375,6 +377,18 @@ def mp_action(act, b):
     except mpnet.JoinError as e: return {'ok': False, 'error': e.reason}
     except (ValueError, OSError) as e: return {'ok': False, 'error': 'bad' if isinstance(e, ValueError) else 'port', 'detail': str(e)}
 
+PANEL = {'p': None}
+def admin_url():
+    """starts the admin panel of the local server at the first request -> its address, with a key that works once"""
+    with LOCK:
+        if not PANEL['p']:
+            cfg = mpnet.ServerConfig(os.path.join(HUB.dir, 'server.json'))
+            for port in (adminpanel.DEFAULT_PORT + 1, 0):                # its own port: a FunkeyServer on this PC may have 7780
+                try: PANEL['p'] = adminpanel.Panel(HUB, adminpanel.LocalNet(HUB, cfg), log, port=port, local=True).start(); break
+                except OSError as e: err = e
+            else: raise err
+        return 'http://127.0.0.1:%d/?k=%s' % (PANEL['p'].port, PANEL['p'].key())
+
 def console_loop(net):
     """dedicated server: admin commands on stdin"""
     print('Type "help" for the admin commands, "stop" to shut the server down.', flush=True)
@@ -394,6 +408,7 @@ def make_hub():
     for base in (os.path.join(fk, 'mods'), os.path.join(GAME, 'Mods')):
         if os.path.isdir(base): folders += [os.path.join(base, d, 'server') for d in sorted(os.listdir(base))]
     fkplugins.load_plugins(hub, [os.path.abspath(f) for f in folders], os.path.join(GAME, 'data', 'mp', 'plugin_data'))
+    if os.path.exists(os.path.join(hub.dir, 'server.json')): adminpanel.apply_tuning(hub, mpnet.ServerConfig(os.path.join(hub.dir, 'server.json')))
     return hub
 
 def run_dedicated():
@@ -563,6 +578,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             except ValueError: d = {}
             music().change(d if isinstance(d, dict) else {}); return s.json({'ok': True})
         n = int(s.headers.get('Content-Length', 0)); body = s.rfile.read(min(n, 16 << 20)) or b'{}'       # profiles and pictures can be large
+        if s.path == '/__admin':                           # X-Fk: another web site cannot send this header
+            if not s.headers.get('X-Fk') or HUB is None: return s.json({'ok': False})
+            try: return s.json({'ok': True, 'url': admin_url()})
+            except OSError as e: log('admin panel', repr(e)); return s.json({'ok': False})
         if s.path.startswith('/__mp/'):
             try: b = json.loads(body)
             except Exception: b = {}
@@ -675,6 +694,7 @@ def main():
         if os.name == 'nt': subprocess.run(['taskkill', '/F', '/T', '/PID', str(proc.pid)], capture_output=True)
         else: proc.terminate()
     if MPS['net']: MPS['net'].stop()
+    if PANEL['p']: PANEL['p'].stop()
     if MPS.get('usb'): MPS['usb'].stop(); MPS['usb'].join(2.5)
     srv.shutdown(); log('stop')
 

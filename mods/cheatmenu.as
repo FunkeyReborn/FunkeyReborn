@@ -181,7 +181,8 @@ CheatMenu.find = function (q) {
 CheatMenu.marts = "@MARTS@".split(";");
 // ---- things added by packs (Studio): rows of the game data that are not in the lists above
 CheatMenu.pkItems = [];
-CheatMenu.pkZones = [];
+// places after the worlds: the two big halls of the game, then what packs add
+CheatMenu.pkZones = [{ id: "ssl", name: "Angus Manor", sub: "Avec son ascenseur", from: "city", pic: true }, { id: "rib", name: "Royalton Industries", sub: "Le hall", from: "racer", pic: true }];
 CheatMenu.pkOff = 0;
 CheatMenu.pkDone = false;
 CheatMenu.rowsOf = function (x) {
@@ -199,8 +200,13 @@ CheatMenu.packs = function () {
         var a = c[i].attributes;
         if (a.mod) {
             var s = ["", "", ""];
-            s[Number(a.rarity)] = a.id;
-            CheatMenu.fk.unshift(a.name + "||" + s.join("|"));
+            var r = Number(a.rarity);
+            s[r] = a.id;
+            // the colours of one Funkey share a card
+            var old = CheatMenu.fk[0].split("|");
+            if (old[0] == a.name && CheatMenu.fkMod == a.mod && old[2 + r] == "") { old[2 + r] = a.id; CheatMenu.fk[0] = old.join("|"); }
+            else { CheatMenu.fk.unshift(a.name + "||" + s.join("|")); }
+            CheatMenu.fkMod = a.mod;
         }
         i--;
     }
@@ -226,7 +232,7 @@ CheatMenu.packs = function () {
     i = 0;
     while (i < c.length) {
         var z = c[i].attributes;
-        if (z.id && known.indexOf("," + z.id + ",") < 0) { CheatMenu.pkZones.push({ id: z.id, name: z.name }); }
+        if (z.id && known.indexOf("," + z.id + ",") < 0) { CheatMenu.pkZones.splice(1, 0, { id: z.id, name: z.name }); }
         i++;
     }
 };
@@ -275,7 +281,17 @@ CheatMenu.pkWorlds = function () {
         var z = CheatMenu.pkZones[CheatMenu.pkOff + k];
         c.btn._visible = (z != undefined);
         c.name.text = z ? z.name : "";
-        c.sub.text = z ? CheatMenu.tr("Ajouté") : "";
+        c.sub.text = z ? CheatMenu.tr(z.sub ? z.sub : "Ajouté") : "";
+        c.name._y = c.y + (z.pic ? 64 : 34);
+        if (c.ph.id != z.id) {
+            c.ph.id = z.id;
+            c.ph.createEmptyMovieClip("pic", 1);
+            var i = CheatMenu.zPending.length - 1;
+            while (i >= 0) { if (CheatMenu.zPending[i] == c.ph) { CheatMenu.zPending.splice(i, 1); } i--; }
+            var raw = c.ph.createEmptyMovieClip("raw", 2);
+            raw._visible = false;
+            if (z.pic) { raw.loadMovie("mods/icons/world_" + z.id + ".png"); CheatMenu.zPending.push(c.ph); }
+        }
         CheatMenu.zIds[13 + k] = z.id;
         CheatMenu.zNames[13 + k] = z.name;
         k++;
@@ -379,6 +395,9 @@ CheatMenu.reloadZone = function (params) {
     var cur = sm.getScreenByType("zone");
     if (cur) {
         if (!params) { params = cur.oParams; }
+        CheatMenu.hallWait = null;
+        var h = sm.getScreenByType("hall");
+        if (h) { sm.closeScreen(h); }
         sm.closeScreen(cur);
     }
     if (!params) { return false; }
@@ -397,10 +416,33 @@ CheatMenu.goZone = function (z) {
     CheatMenu.reloadZone({ id: z, to: z, path: "" });
 };
 
+// Angus Manor and Royalton Industries are not worlds but halls: the game opens them on top of the world they belong to, and their exit goes back there
+CheatMenu.hallWait = null;
+CheatMenu.goHall = function (id, from) {
+    var sm = _level0.screenMng_mc;
+    var h = sm.getScreenByType("hall");
+    if (h && h.oParams.id == id) { return; }
+    var cur = sm.getScreenByType("zone");
+    if (h || !cur || cur.oParams.id != from) { CheatMenu.goZone(from); }
+    CheatMenu.hallWait = { id: id, from: from, n: 0 };
+};
+CheatMenu.hallTick = function () {
+    var w = CheatMenu.hallWait;
+    if (!w) { return; }
+    w.n++;
+    var sm = _level0.screenMng_mc;
+    var cur = sm.getScreenByType("zone");
+    if (w.n > 1800 || (cur && cur.oParams.id != w.from)) { CheatMenu.hallWait = null; return; }
+    if (!cur || !cur.container.container.bitty_mc) { return; }
+    CheatMenu.hallWait = null;
+    sm.openNewScreen("hall", { id: w.id, zoneid: w.from, jammer: null, familiar: null });
+};
 CheatMenu.goWorld = function (i) {
     var id = CheatMenu.zIds[i];
     if (!CheatMenu.hasUser() || !_level0.screenMng_mc) { CheatMenu.toast(CheatMenu.tr("Entre d'abord dans la partie"), UI.C.bad); return; }
     if (id == "crib") { _level0.screenMng_mc.openNewScreen("crib"); }
+    else if (id == "ssl") { CheatMenu.goHall(id, "city"); }
+    else if (id == "rib") { CheatMenu.goHall(id, "racer"); }
     else { CheatMenu.goZone(id); }
     CheatMenu.toast(CheatMenu.tr("Direction : ") + CheatMenu.zNames[i], UI.C.ok);
 };
@@ -459,7 +501,8 @@ CheatMenu.fkRefresh = function () {
             } else if (g[2] != "") {
                 // no codex page for this one: tools/fk_cards.py makes misc/codex/auto_<id>.png
                 raw.loadMovie("misc/codex/auto_" + g[2] + ".png");
-                CheatMenu.fkPending.push({ card: c, tok: c.tok });
+                var fd = _level0.DataMng.getFunkeyData(g[2]);
+                CheatMenu.fkPending.push({ card: c, tok: c.tok, n: 0, swf: fd ? fd.xmlData.attributes.url : "" });
             }
         }
         s++;
@@ -472,7 +515,28 @@ CheatMenu.fkCheck = function () {
     while (i >= 0) {
         var e = CheatMenu.fkPending[i];
         var raw = e.card.ph.raw;
+        e.n++;
         if (e.tok != e.card.tok) { CheatMenu.fkPending.splice(i, 1); }
+        else if (e.swf && !e.live && (e.n == 45 || (raw._width > 0 && raw._width < 8))) {
+            // no picture at all: the Funkey himself
+            e.live = true;
+            raw = e.card.ph.createEmptyMovieClip("raw", 2);
+            raw._visible = false;
+            raw.loadMovie("funkeys/" + e.swf);
+        }
+        else if (e.live) {
+            if (raw._width > 0 && raw._height > 0) {
+                raw.stop();
+                var k = 100 * Math.min(78 / raw._width, 96 / raw._height);
+                raw._xscale = k;
+                raw._yscale = k;
+                var bb = raw.getBounds(e.card.ph);
+                raw._x += 45 - (bb.xMin + bb.xMax) / 2;
+                raw._y += 60 - (bb.yMin + bb.yMax) / 2;
+                raw._visible = true;
+                CheatMenu.fkPending.splice(i, 1);
+            }
+        }
         else {
             var t = raw.getBytesTotal();
             if (t > 0 && raw.getBytesLoaded() >= t && raw._width > 0) {
@@ -697,6 +761,8 @@ CheatMenu.build = function () {
         var pc = {};
         pc.btn = UI.button(p, "w" + wq, wx, wy, 88, 114, "", function () { CheatMenu.goWorld(this.idx); }, "secondary");
         pc.btn.idx = wq;
+        pc.y = wy;
+        pc.ph = ModAPI.newClip(p, "wph" + wq, wx + 5, wy + 5);
         pc.name = UI.label(p, "wn" + wq, wx, wy + 34, 88, "", 10, UI.C.text, true, "center");
         pc.sub = UI.label(p, "ws" + wq, wx, wy + 82, 88, "", 9, UI.C.muted, false, "center");
         CheatMenu.pkCards.push(pc);
@@ -708,7 +774,7 @@ CheatMenu.build = function () {
         CheatMenu.pkWorlds();
     }, "ghost");
     CheatMenu.pkWorlds();
-    r.keys = "monde zone world lava space island night day realm city crib maison teleport";
+    r.keys = "monde zone world lava space island night day realm city crib maison teleport angus manor manoir hall royalton";
     R.push(r);
 
     // ================= page 3 : BOUTIQUES =================
@@ -1013,8 +1079,11 @@ CheatMenu.build = function () {
         else { CheatMenu.pageCall("fk_mp_local"); }
     }, "secondary");
     R.push(r);
+    r = o1.row(CheatMenu.tr("Panel admin"), CheatMenu.tr("Comptes, mini-jeux et journal du serveur local"), "admin panel comptes serveur local reglages");
+    CheatMenu.btn(r, "ad", 346, 100, CheatMenu.tr("Ouvrir"), function () { CheatMenu.pageCall("fk_admin_open"); }, "secondary");
+    R.push(r);
     o1.finish();
-    var o2 = UI.group(p, "o2", 0, 222, 462, CheatMenu.tr("ACCÈS RAPIDE"));
+    var o2 = UI.group(p, "o2", 0, 266, 462, CheatMenu.tr("ACCÈS RAPIDE"));
     r = o2.row(CheatMenu.tr("Labo d'Angus"), CheatMenu.tr("Boutique de loot, sans inscription"), "labo angus lab loot trunk");
     CheatMenu.btn(r, "lb", 346, 100, CheatMenu.tr("Ouvrir"), function () { CheatMenu.openLab(); }, "secondary");
     R.push(r);
@@ -1299,6 +1368,7 @@ ModAPI.on("balance", function (n, cur) {
 ModAPI.on("frame", function () {
     CheatMenu.fkCheck();
     if (CheatMenu.zPending.length > 0) { CheatMenu.zCheck(); }
+    CheatMenu.hallTick();
     if (CheatMenu.logDirty && CheatMenu.win && CheatMenu.cur == 11) { CheatMenu.logDirty = false; CheatMenu.logTf.text = CheatMenu.logs.slice(-22).join("\n"); }
     CheatMenu.rt++;
     if (CheatMenu.cur == 6 && CheatMenu.win && CheatMenu.win.opened && CheatMenu.rt % 6 == 0) { CheatMenu.dnRefresh(); }

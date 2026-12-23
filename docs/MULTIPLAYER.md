@@ -38,6 +38,12 @@ The elevator door needs a **keystone**. The original game gives one when you use
 FunkeyReborn gives one keystone per familiar you own when you enter the manor; without any familiar a message says that you need one (they are sold
 in Angus' Lab). Each keystone lights a button of the elevator and unlocks one of the 8 rooms. Three rooms open once a day, as in the original.
 
+### Admin panel of the local server
+
+F8 › **Online** › **Admin panel**, or F9 › **Local server** › **Admin panel**: accounts (new password, delete), settings of the mini-games, shared games, who is
+connected and the log. It opens in its own window, only from the game and only on this PC, so there is no password. A server for friends has its own panel
+with more in it (bans, whitelist, settings): see FunkeyServer.
+
 ## Hosting for friends: FunkeyServer
 
 ```
