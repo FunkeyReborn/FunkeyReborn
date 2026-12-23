@@ -23,7 +23,7 @@ Starter options (all platforms): `--no-as3 --no-mp --size WxH --maximized --brow
 ### macOS
 The app is not signed. Once, in Terminal: `xattr -dr com.apple.quarantine "<game folder>"`, then right-click `FunkeyReborn.app` > Open.
 ### Linux
-`chmod +x Play_FunkeyReborn FunkeyReborn/runtime/python/bin/*` if your unzip dropped the permissions.
+`chmod +x Play_FunkeyReborn FunkeyReborn/runtime/linux-x64/python/bin/*` if your unzip dropped the permissions.
 ### From a git clone (no runtime)
 Clone into the game folder; the starter falls back to the `python3` / `py` found on the PATH. The `.bat` files also work.
 

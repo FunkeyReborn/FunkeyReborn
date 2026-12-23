@@ -11,7 +11,7 @@
 ## Install (3 steps)
 
 1. **Install U.B. Funkeys** the usual way. You should have a folder with `Main.swf` in it (the *game folder*).
-2. **Download the release for your system** (`windows-x64`, `linux-x64`, `macos-arm64` or `macos-x64` zip in [Releases](../../releases)) and **extract it into the game folder**. You must end up with `<game folder>/FunkeyReborn/` next to `Main.swf`.
+2. **Download the release for your system** (`windows`, `macos` or `linux` zip in [Releases](../../releases)) and **extract it into the game folder**. You must end up with `<game folder>/FunkeyReborn/` next to `Main.swf`.
 3. **Start it**: `FunkeyReborn.exe` (Windows), `./Play_FunkeyReborn` (Linux) or `FunkeyReborn.app` (macOS). In game, press **F8**.
 
 Python is **included** (`FunkeyReborn/runtime`), nothing to install. The first start prepares the mods (a few seconds) and downloads Ruffle (10 MB). You need Edge, Chrome, Brave or Chromium (any other browser works too, in a normal tab).

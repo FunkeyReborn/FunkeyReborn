@@ -8,7 +8,7 @@ Things that are in the files of U.B. Funkeys 5.0 (2009) but that a player could 
 |---|---|---|
 | **Bandit**, a raccoon, in his 3 colours (grey, orange, green), complete: 112 frames, walk, face, idle | `funkeys/bandit.swf`, `banditR.swf`, `banditV.swf`, dated 10 April 2007 | not in `funkeys.rdf`; still named 13 times in the chat phrases, and in the code `whoisBandit8854`. Known as unplayable for a long time |
 | **Goya, Dali and a third one** as parts of the game makers (Ace and Mulch) | `bomber.rdf`, `recycle.rdf`: whole objects in comments, *"These Funkeys were cancelled from the current series"*, *"Cancelled Funkeys"* | their drawings and 5 backgrounds are in `games/ugassets`: `nightmare-gloom`, `nightmare-mist`, `daydream-haze`, `daydream-bliss`, `cautionspace`. The third one only has a "Caution Wall" and a construction site background: its name is not written anywhere |
-| A 2nd henchman with purple lights | `funkeys/henchman2.swf` (6 April 2007) | the data has henchmen 1, 3 and 4, not 2 |
+| A 2nd henchman with purple lights | `funkeys/henchman2.swf` (6 April 2007) | the henchman of Magma Gorge in the game of 2007; the data of 5.0 only has henchmen 1, 3 and 4 |
 
 ## Things for the crib
 
