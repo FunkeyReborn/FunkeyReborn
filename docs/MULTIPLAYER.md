@@ -40,9 +40,12 @@ in Angus' Lab). Each keystone lights a button of the elevator and unlocks one of
 
 ### Admin panel of the local server
 
-F8 › **Online** › **Admin panel**, or F9 › **Local server** › **Admin panel**: accounts (new password, delete), settings of the mini-games, shared games, who is
+F8 › **Online** › **Admin panel**, or F9 › **Local server** › **Admin panel**: **Give** (coins, coconuts, items, familiars, a message), accounts (new password, delete), settings of the mini-games, shared games, who is
 connected and the log. It opens in its own window, only from the game and only on this PC, so there is no password. A server for friends has its own panel
 with more in it (bans, whitelist, settings): see FunkeyServer.
+
+**Give** works for anyone who is connected, you included, with or without an account. A gift for an account that is not connected waits for the next time.
+The game applies it and saves by itself, so the player needs a FunkeyReborn of December 2026 or later.
 
 ## Hosting for friends: FunkeyServer
 

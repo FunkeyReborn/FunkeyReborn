@@ -2,7 +2,9 @@
 
 F8 › **Graphics** › *Language of the game*. The game starts again in the language you choose. English is always one click away: the files of the game are never changed, the launcher answers with other texts.
 
-French is complete: items, messages, story, library, quests, trunk, chat phrases, what the Funkeys say.
+French and Spanish are complete: items, messages, story, library, quests, trunk, chat phrases, what the Funkeys say.
+
+Spanish is ours from start to end (no official one is known here): everyday words, *tú*, the names of the worlds and of the Funkeys as they are.
 
 ## What stays in English
 
@@ -22,7 +24,7 @@ They go to `data/lang/fr.txt` in the game folder and are used first; ours fill t
 
 ## Add or fix a translation
 
-`lang/<code>.txt` (`fr`, `es`, `de`, `it`, `pt`, `nl`), one text per line: `<key>` TAB `<text>`.
+`lang/<code>.txt` (`fr`, `es`, `de`, `it`, `pt`, `nl`), one text per line: `<key>` TAB `<text>`. A new file appears in the F8 menu by itself.
 
 - The key is the first 10 digits of the SHA-1 of the English text, in lower case, with single spaces (`lang.key()` in `launcher/lang.py`). No text of the game is kept in this repository.
 - `¶` is a new paragraph. Keep `%1`, `\n` and `<br>` where they are.
