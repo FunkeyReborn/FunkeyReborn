@@ -23,7 +23,16 @@ check('only once', call('GET', '/?k=' + key)[2] == ''); check('another host name
 st, x, _ = call('GET', '/api/state', cookie=cookie); check('state', st == 200 and x['local'] and [q['name'] for q in x['players']] == ['Leo'] and not x['addresses'], x)
 check('the page knows', 'LOCAL="1"' in call('GET', '/')[1])
 check('actions of a public server are not there', all(call('POST', '/api/' + a, {}, cookie)[0] == 404 for a in ('stop', 'ban', 'kick', 'settings', 'admin_password')))
-uid = x['players'][0]['id']; check('an account that plays is kept', x['players'][0]['guest'] or call('POST', '/api/account_delete', {'id': uid}, cookie)[0] == 400)
+sent = []; s.out = lambda b: sent.append(b.decode()); uid = x['players'][0]['id']
+give = lambda **b: call('POST', '/api/gift', {'to': uid, **b}, cookie)
+check('bad gifts are refused', all(give(**b)[0] == 400 for b in ({}, {'coins': -1}, {'coins': 1.5}, {'coins': True}, {'items': [['61d', 0]]}, {'items': [['<a', 1]]}, {'items': '61d'}, {'familiars': ['x']}, {'text': 'x' * 201}, {'to': 'nobody', 'coins': 1}, {'to': 5, 'coins': 1})))
+check('kept until the game is ready', give(coins=500, items=[['61d', 2]], text='a "b" <c>')[1].get('ok') == 'waiting' and not sent)
+s.feed(b'<gvhi/>0|0|13|0#\0'); check('then sent', len(sent) == 1 and 'c="500"' in sent[0] and 'i="61d:2"' in sent[0] and '&lt;c>' in sent[0] and mpserver.parse(sent[0].rstrip('\0')) is not None, sent)
+check('kept on the disk until it is received', len(json.load(open(os.path.join(d, 'gifts.json')))[uid]) == 1)
+s.feed(b'<gvok id="nope"/>0|0|13|0#\0<gvok id="%s"/>0|0|13|0#\0' % sent[0].split(' id="')[1].split('"')[0].encode()); check('received', json.load(open(os.path.join(d, 'gifts.json'))) == {} and call('GET', '/api/state', cookie=cookie)[1]['accounts'][0]['gifts'] == 0)
+check('sent at once', give(coconuts=3)[1].get('ok') == 'sent' and 'n="3"' in sent[-1])
+hub.catalog = lambda: {'items': [['1a', 'A']], 'familiars': []}; check('catalog', call('GET', '/api/catalog', cookie=cookie)[1]['items'] == [['1a', 'A']] and call('GET', '/api/catalog')[0] == 401)
+check('an account that plays is kept', x['players'][0]['guest'] or call('POST', '/api/account_delete', {'id': uid}, cookie)[0] == 400)
 hub.drop(s); g = x['games'][0]; v = g['values'][0]
 check('mini-game', call('POST', '/api/game', {'id': g['id'], 'values': {v['key']: v['max']}}, cookie)[0] == 200 and getattr(hub.games[g['id']], v['key']) == v['max'])
 check('kept', mpnet.ServerConfig(cfg.path)['games'] == {g['id']: {v['key']: v['max']}})

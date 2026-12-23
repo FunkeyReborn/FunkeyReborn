@@ -9,7 +9,7 @@
  - opens Edge/Chrome in "app" mode (own profile in .\\profile) and stops when the window is closed.
 AS3 part (Paradox Green mini games, user levels): handled by a second hidden player + LocalConnection relay (docs/07-as3-bridge.md); --no-as3 turns it off.
 """
-import os, sys, json, re, time, threading, http.server, subprocess, tarfile, io, urllib.request, shutil, mimetypes, socket, base64, hashlib, struct
+import os, sys, json, re, time, threading, http.server, subprocess, tarfile, io, urllib.request, shutil, mimetypes, socket, base64, hashlib, struct, html
 import xml.etree.ElementTree as ET
 from urllib.parse import unquote, quote
 
@@ -106,6 +106,16 @@ def load_cmd(section, name):
 def language():
     if 'lang' not in MPS: MPS['lang'] = lang.Lang(GAME, log)
     return MPS['lang']
+
+def catalog():
+    """the items and the familiars of this game with their names in the chosen language, for the admin panel"""
+    def rows(section, tag):
+        x = language().apply(section, read_rdf(ifind(GAME, 'data/system/%s.rdf' % section))); out = {}
+        for m in re.finditer(r'<%s\b[^>]*>' % tag, x):
+            a = dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(0)))
+            if a.get('id') and a.get('name'): out[a['id']] = html.unescape(a['name'])
+        return out
+    return {'items': sorted(({**rows('items', 'item'), **rows('trunk', 'item')}).items(), key=lambda x: x[1].lower()), 'familiars': sorted(rows('trunk', 'familiar').items(), key=lambda x: x[1].lower())}
 
 def with_cancelled(data):
     """the parts of the game makers that Mattel took out before the release ("Cancelled Funkeys": Goya, Dali, Caution Wall) are still in recycle.rdf and
@@ -408,6 +418,7 @@ def console_loop(net):
 def make_hub():
     """the multiplayer hub + the server plugins: FunkeyReborn\\server_plugins, FunkeyReborn\\mods\\*\\server and Mods\\*\\server"""
     hub = mpserver.Hub(os.path.join(GAME, 'data', 'mp'), log=log, debug=MPDEBUG)
+    hub.catalog = catalog                             # names of the items, for the admin panel
     hub.auto_register = not (DEDICATED or MPHOST)     # the built-in local server never asks for a registration
     fk = os.path.join(HERE, '..'); folders = [os.path.join(fk, 'server_plugins')]
     for base in (os.path.join(fk, 'mods'), os.path.join(GAME, 'Mods')):

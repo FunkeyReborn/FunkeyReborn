@@ -338,7 +338,8 @@ if (!_global.ModAPI) {
         return true;
     };
     ModAPI.net.incoming = function (handler, node) {
-        var p = ("" + handler).split("_");
+        var p = ("" + handler).split("_");                 // "h40_0": the name of the packet
+        if (p[0].charAt(0) == "h") { p[0] = p[0].substring(1); }
         var l = ModAPI.net.hs[p[0] + ":" + node.nodeName];
         if (!l) { return; }
         var i = 0;
@@ -486,11 +487,98 @@ if (!_global.ModAPI) {
             _level0.toolBar_mc.showMessage(m);
         }
     };
+    // ---- gifts of the admin of the server (server/gifts.py): added to the profile, then acknowledged.  Only ever adds something.
+    ModAPI.gifts = {};
+    ModAPI.gifts.list = [];
+    ModAPI.gifts.done = {};
+    ModAPI.gifts.said = null;            // the connection that was told that gifts are welcome
+    ModAPI.gifts.job = null;
+    ModAPI.gifts.t = function (s) { return _global.I18n ? I18n.t(s) : s; };
+    ModAPI.gifts.receive = function (node) {
+        var id = node.attributes.id;
+        if (ModAPI.gifts.done[id] == 2) { ModAPI.net.send(13, '<gvok id="' + id + '"/>'); return; }
+        if (ModAPI.gifts.done[id]) { return; }
+        ModAPI.gifts.done[id] = 1;
+        ModAPI.gifts.list.push(node);
+    };
+    ModAPI.gifts.addItems = function (id, n) {
+        var u = _level0.User;
+        if (!u._DataMng.getItemData(id)) { return 0; }
+        var had = u.findItem(id) != null;
+        u.addItem(id, had ? n : 1);                      // the game gives one, whatever the number, when the player had none
+        if (!had && n > 1) { u.addItem(id, n - 1); }
+        return n;
+    };
+    ModAPI.gifts.open = function (node) {
+        var a = node.attributes;
+        var u = _level0.User;
+        var j = { id: a.id, text: a.t, coins: Number(a.c), nuts: Number(a.n), ids: [], qty: [], k: 0, items: 0, fam: 0 };
+        var i = 0;
+        var p = null;
+        if (a.i) {
+            var l = a.i.split(",");
+            while (i < l.length) { p = l[i].split(":"); j.ids.push(p[0]); j.qty.push(Number(p[1])); i++; }
+        }
+        if (a.all && _global.CheatMenu) {
+            i = 0;
+            while (i < CheatMenu.ids.length) {
+                if (!u.findItem(CheatMenu.ids[i])) { j.ids.push(CheatMenu.ids[i]); j.qty.push(1); }
+                i++;
+            }
+        }
+        if (a.f) {
+            l = a.f.split(",");
+            i = 0;
+            while (i < l.length) {
+                p = u._DataMng.getFamiliarData(l[i]);
+                if (p && !u._Trunk.findFamiliar(l[i])) { u._Trunk.addFamiliar({ id: l[i], time: 2147483647, data: p }); j.fam++; }        // for good
+                i++;
+            }
+        }
+        if (j.coins > 0) { ModAPI.addMoney(j.coins); }
+        if (j.nuts > 0) { ModAPI.setCoconuts(ModAPI.getCoconuts() + j.nuts); }
+        return j;
+    };
+    ModAPI.gifts.finish = function (j) {
+        var t = [];
+        ModAPI.saveProfile();
+        ModAPI.gifts.done[j.id] = 2;
+        ModAPI.net.send(13, '<gvok id="' + j.id + '"/>');
+        if (j.coins > 0) { t.push(j.coins + ModAPI.gifts.t(" pièces")); }
+        if (j.nuts > 0) { t.push(j.nuts + ModAPI.gifts.t(" noix de coco")); }
+        if (j.items > 0) { t.push(j.items + ModAPI.gifts.t(" objets")); }
+        if (j.fam > 0) { t.push(j.fam + ModAPI.gifts.t(" familiers")); }
+        var m = "";
+        if (t.length > 0) { m = ModAPI.gifts.t("Tu as reçu : ") + t.join(", "); }
+        if (j.text) { m = m == "" ? j.text : m + "\n" + j.text; }
+        if (m != "") { _level0.popupMng_mc.openPopup("small", m.toUpperCase(), 6); }
+        ModAPI.emit("gift", j);
+    };
+    ModAPI.gifts.tick = function () {
+        if (!ModAPI.net.logged()) { ModAPI.gifts.said = null; return; }
+        if (!ModAPI.net.inGame()) { return; }
+        var s = ModAPI.net.service();
+        if (s && ModAPI.gifts.said != s) { ModAPI.gifts.said = s; ModAPI.net.send(13, "<gvhi/>"); }
+        if (!ModAPI.gifts.job && ModAPI.gifts.list.length > 0) { ModAPI.gifts.job = ModAPI.gifts.open(ModAPI.gifts.list.shift()); }
+    };
+    ModAPI.gifts.work = function () {
+        var j = ModAPI.gifts.job;
+        if (!j) { return; }
+        var n = 0;
+        while (j.k < j.ids.length && n < 25) {                 // a few at a time: "all the items" would freeze the game
+            j.items += ModAPI.gifts.addItems(j.ids[j.k], j.qty[j.k]);
+            j.k++;
+            n++;
+        }
+        if (j.k >= j.ids.length) { ModAPI.gifts.job = null; ModAPI.gifts.finish(j); }
+    };
+    ModAPI.net.on(13, "gv", ModAPI.gifts.receive);
     ModAPI.net.n = 0;
     // ArkOne (the game's connection) is created after the mods are loaded: hook it as soon as it exists
     ModAPI.net.tick = function () {
         ModAPI.net.n++;
-        if (ModAPI.net.n % 15 == 0) { ModAPI.net.patch(); ModAPI.net.autoLogin(); ModAPI.keystones.tick(); }
+        ModAPI.gifts.work();
+        if (ModAPI.net.n % 15 == 0) { ModAPI.net.patch(); ModAPI.net.autoLogin(); ModAPI.keystones.tick(); ModAPI.gifts.tick(); }
         var a = _level0.ArkOne;
         if (!a || !a.send2plugin || a.fkHooked) { return; }
         a.fkHooked = true;

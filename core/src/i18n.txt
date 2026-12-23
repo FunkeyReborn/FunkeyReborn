@@ -307,3 +307,7 @@ Langue du jeu@@Language of the game@@Idioma del juego@@Sprache des Spiels
 Objets, messages, histoire, quêtes : le jeu redémarre@@Items, messages, story, quests: the game restarts@@Objetos, mensajes, historia, misiones: el juego se reinicia@@Gegenstände, Texte, Geschichte, Quests: Neustart
 Le jeu redémarre@@The game restarts@@El juego se reinicia@@Das Spiel startet neu
 Comme en 2007@@As in 2007@@Como en 2007@@Wie 2007
+ noix de coco@@ coconuts@@ cocos@@ Kokosnüsse
+ objets@@ items@@ objetos@@ Gegenstände
+ familiers@@ familiars@@ familiares@@ Begleiter
+Tu as reçu : @@You got: @@Has recibido: @@Du hast bekommen: 
