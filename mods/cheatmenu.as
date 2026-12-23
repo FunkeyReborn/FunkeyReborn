@@ -416,26 +416,28 @@ CheatMenu.goZone = function (z) {
     CheatMenu.reloadZone({ id: z, to: z, path: "" });
 };
 
-// Angus Manor and Royalton Industries are not worlds but halls: the game opens them on top of the world they belong to, and their exit goes back there
+// Angus Manor and Royalton Industries are not worlds but halls: the game opens them on top of a world, and their exit goes back to it.
+// So they open over the world where the player is: nothing else to load, and he comes back to the same place.
 CheatMenu.hallWait = null;
 CheatMenu.goHall = function (id, from) {
     var sm = _level0.screenMng_mc;
     var h = sm.getScreenByType("hall");
     if (h && h.oParams.id == id) { return; }
-    var cur = sm.getScreenByType("zone");
-    if (h || !cur || cur.oParams.id != from) { CheatMenu.goZone(from); }
-    CheatMenu.hallWait = { id: id, from: from, n: 0 };
+    if (h) { sm.closeScreen(h); }
+    if (!sm.getScreenByType("zone")) { CheatMenu.goZone(from); }
+    CheatMenu.hallWait = { id: id, n: 0 };
 };
 CheatMenu.hallTick = function () {
     var w = CheatMenu.hallWait;
     if (!w) { return; }
-    w.n++;
     var sm = _level0.screenMng_mc;
     var cur = sm.getScreenByType("zone");
-    if (w.n > 1800 || (cur && cur.oParams.id != w.from)) { CheatMenu.hallWait = null; return; }
-    if (!cur || !cur.container.container.bitty_mc) { return; }
+    // visibleArea_mc is made when everything of the world has loaded (CZoneBasic.init): hiding it earlier upsets the game
+    if (!cur || !cur.container.container.visibleArea_mc) { w.n = 0; return; }
+    w.n++;
+    if (w.n < 4 || (w.n < 75 && !cur.isVisible)) { return; }
     CheatMenu.hallWait = null;
-    sm.openNewScreen("hall", { id: w.id, zoneid: w.from, jammer: null, familiar: null });
+    sm.openNewScreen("hall", { id: w.id, zoneid: cur.oParams.id, jammer: null, familiar: null });
 };
 CheatMenu.goWorld = function (i) {
     var id = CheatMenu.zIds[i];
@@ -453,10 +455,13 @@ CheatMenu.zCheck = function () {
         var raw = ph.raw;
         var t = raw.getBytesTotal();
         if (t > 0 && raw.getBytesLoaded() >= t && raw._width > 0) {
-            var bd = new flash.display.BitmapData(78, 55, true, 0);
+            // twice the size it is shown at, for large windows
+            var bd = new flash.display.BitmapData(156, 110, true, 0);
             var m = new flash.geom.Matrix();
-            m.scale(78 / raw._width, 55 / raw._height);
+            m.scale(156 / raw._width, 110 / raw._height);
             bd.draw(raw, m, null, null, null, true);
+            ph.pic._xscale = 50;
+            ph.pic._yscale = 50;
             ph.pic.attachBitmap(bd, 1, "auto", true);
             raw.removeMovieClip();
             CheatMenu.zPending.splice(i, 1);

@@ -4,7 +4,8 @@ Uses the game's own gems (misc/gem_*.png) when they exist, draws the rest."""
 import os, sys, math, random
 from PIL import Image, ImageDraw, ImageFilter
 W, H, S = 240, 170, 2
-random.seed(7)
+random.seed(7); FORCE = '--force' in sys.argv
+if FORCE: sys.argv.remove('--force')
 
 def grad(top, bot, w=W*S, h=H*S):
     im = Image.new('RGB', (w, h)); px = im.load()
@@ -38,6 +39,7 @@ def hills(im, y0, col, amp=26, ph=0.0, period=140):
     pts.append((im.width, im.height)); d.polygon(pts, fill=col)
 
 def finish(im, path):
+    if os.path.exists(path) and not FORCE: return            # better pictures (real screenshots of the game) are never replaced; --force does it
     im = im.resize((W, H), Image.LANCZOS)
     m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, W - 1, H - 1), 14, fill=255)
     out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); out.paste(im, (0, 0), m); out.save(path)

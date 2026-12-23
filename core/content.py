@@ -134,7 +134,7 @@ def fix_shops(xml):
 
 def add_rows(d, p):
     pid = p['id']; fk = []; it = []
-    for f in p['funkeys']: fk.append('<funkey series="%s" id="%s" url="%s" rarity="%d" name="%s" mod="%s"><txt>%s</txt></funkey>' % (esc(f.get('series', '1')), f['id'], esc(f['url']), int(f.get('rarity') or 0), esc(f['name']), pid, esc(f.get('text') or '')))
+    for f in p['funkeys']: fk.append('<funkey series="%s" id="%s" url="%s" rarity="%d" name="%s"%s mod="%s"><txt>%s</txt></funkey>' % (esc(f.get('series', '1')), f['id'], esc(f['url']), int(f.get('rarity') or 0), esc(f['name']), '' if f.get('rarity') else ' codex="auto_%s"' % f['id'], pid, esc(f.get('text') or '')))
     for i in p['items']:
         for k, v in enumerate(i['variants']):
             o = [('id', i['id'] + chr(97 + k)), ('name', v), ('type', i['type']), ('cat', '0'), ('loc', i['loc']), ('cost', i['cost']), ('r', i['rarity']), ('f', i['file']), ('i', i['icon']), ('ox', i['ox']), ('oy', i['oy']), ('busy', i['busy'])]
