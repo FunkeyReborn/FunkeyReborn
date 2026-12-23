@@ -232,7 +232,8 @@ CheatMenu.packs = function () {
     i = 0;
     while (i < c.length) {
         var z = c[i].attributes;
-        if (z.id && known.indexOf("," + z.id + ",") < 0) { CheatMenu.pkZones.splice(1, 0, { id: z.id, name: z.name }); }
+        if (z.id && known.indexOf("," + z.id + ",") < 0) { var old = (z.id == "city07");
+            CheatMenu.pkZones.splice(1, 0, { id: z.id, name: old ? "Funkeystown" : z.name, sub: old ? "Comme en 2007" : "", pic: old }); }
         i++;
     }
 };
@@ -868,13 +869,34 @@ CheatMenu.build = function () {
         CheatMenu.toast(on ? CheatMenu.tr("HUD placé sur les bords") : CheatMenu.tr("HUD au centre"), on ? UI.C.ok : UI.C.muted);
     });
     R.push(r);
-    h.finish();
-    var h2 = UI.group(p, "h2", 0, 160, 462, CheatMenu.tr("AFFICHAGE"));
-    r = h2.row(CheatMenu.tr("Compteur d'images/s"), CheatMenu.tr("Affiche la fréquence réelle en haut à gauche"), "fps compteur");
+    r = h.row(CheatMenu.tr("Compteur d'images/s"), CheatMenu.tr("Affiche la fréquence réelle en haut à gauche"), "fps compteur");
     UI.toggle(r, "fp", 410, 11, CheatMenu.pget("fp", 0) == 1, function (on) { CheatMenu.pset("fp", on ? 1 : 0); CheatMenu.fpsBox._visible = on; });
     R.push(r);
-    h2.finish();
-    var h3 = UI.group(p, "h3", 0, 236, 462, CheatMenu.tr("MENU"));
+    // the languages come from the page: "fr|en=English|fr=Français"
+    var lg = CheatMenu.pageCall("fk_lang").split("|");
+    var lgo = 0;
+    if (lg.length > 2) {
+        r = h.row(CheatMenu.tr("Langue du jeu"), CheatMenu.tr("Objets, messages, histoire, quêtes : le jeu redémarre"), "langue language idioma sprache francais english traduction");
+        CheatMenu.lgCodes = [];
+        var lgn = [];
+        var lgi = 0;
+        var lgk = 1;
+        while (lgk < lg.length) {
+            var lgp = lg[lgk].split("=");
+            if (lgp[0] == lg[0]) { lgi = lgk - 1; }
+            CheatMenu.lgCodes.push(lgp[0]);
+            lgn.push(lgp[1]);
+            lgk++;
+        }
+        UI.dropdown(r, "lg", 328, 7, 120, 28, lgn, lgi, function (i) {
+            CheatMenu.toast(CheatMenu.tr("Le jeu redémarre"), UI.C.ok);
+            flash.external.ExternalInterface.call("fk_lang_set", CheatMenu.lgCodes[i]);
+        });
+        R.push(r);
+        lgo = 44;
+    }
+    h.finish();
+    var h3 = UI.group(p, "h3", 0, 204 + lgo, 462, CheatMenu.tr("MENU"));
     r = h3.row(CheatMenu.tr("Taille du menu"), CheatMenu.tr("Réduit le panneau pour libérer le jeu"), "taille menu interface");
     CheatMenu.szs = [0.6, 0.7, 0.8, 1];
     UI.dropdown(r, "dz", 328, 7, 120, 28, ["60 %", "70 %", "80 %", "100 %"], CheatMenu.pget("sz", 1), function (i) { CheatMenu.pset("sz", i); CheatMenu.win.sc = CheatMenu.szs[i]; CheatMenu.win.place(); });
@@ -887,7 +909,7 @@ CheatMenu.build = function () {
     UI.dropdown(r, "do", 328, 7, 120, 28, [CheatMenu.tr("Aucune"), CheatMenu.tr("Légère"), CheatMenu.tr("Forte"), "Max"], CheatMenu.pget("op", 1), function (i) { CheatMenu.pset("op", i); CheatMenu.win.idle = CheatMenu.ops[i]; });
     R.push(r);
     h3.finish();
-    UI.note(p, "info", 2, 400, 460, 80, CheatMenu.tr("Le jeu est dessiné en 800x600 à 30 images/s : le plein écran agrandit simplement l'image, et passer à 60 images/s accélérerait aussi le jeu (le moteur Flash n'interpole pas). Pour un vrai gain de netteté il faudrait remplacer les images des décors par des versions agrandies."));
+    if (lgo == 0) UI.note(p, "info", 2, 368, 460, 80, CheatMenu.tr("Le jeu est dessiné en 800x600 à 30 images/s : le plein écran agrandit simplement l'image, et passer à 60 images/s accélérerait aussi le jeu (le moteur Flash n'interpole pas). Pour un vrai gain de netteté il faudrait remplacer les images des décors par des versions agrandies."));
 
     // ================= page 6 : AMBIANCE =================
     p = CheatMenu.pages[6];

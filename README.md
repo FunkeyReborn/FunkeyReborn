@@ -20,6 +20,8 @@ Running from a git clone works too (clone into the game folder, system Python 3 
 
 More: [docs/INSTALL.md](docs/INSTALL.md) (details) · [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
+**In French too:** items, story, quests and chat, F8 › Graphics › Language of the game. Add yours: [docs/LANGUAGE.md](docs/LANGUAGE.md). **Funkeystown of 2007** is one more world: [docs/OLD_FUNKEYSTOWN.md](docs/OLD_FUNKEYSTOWN.md).
+
 **Got the real USB hub and toys?** They work here too, without the driver of 2007: [docs/HUB.md](docs/HUB.md).
 
 **Funkey Tools:** make your own platform and plane games with the original editors of Ace and Mulch, share and rate them again, and play your own music with iFunk, the figure Mattel never released: [docs/FUNKEY_TOOLS.md](docs/FUNKEY_TOOLS.md).

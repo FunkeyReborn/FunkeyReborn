@@ -84,6 +84,10 @@ window.addEventListener("load", () => {
     window.fk_mp_open = () => { setTimeout(() => openp("join"), 0); return "ok"; };
     window.fk_admin_open = () => { fetch("/__admin", { method: "POST", headers: { "X-Fk": "1" }, body: "{}" }).then(r => r.json()).then(d => { if (d.ok) window.open(d.url, "fkadmin"); }).catch(() => {}); return "ok"; };
     window.fk_mp_mode = () => mode;
+    // language of the game's texts (docs/LANGUAGE.md): the mod menu asks for the list and gives the choice, the game starts again with it
+    let langs = ""; fetch("/__lang").then(r => r.json()).then(d => { langs = d.lang + "|" + d.all.map(l => l.code + "=" + l.name).join("|"); }).catch(() => {});
+    window.fk_lang = () => langs;
+    window.fk_lang_set = code => { setTimeout(() => fetch("/__lang", { method: "POST", headers: { "X-Fk": "1" }, body: JSON.stringify({ lang: code }) }).then(r => r.json()).then(d => { if (d.ok) location.reload(); }), 700); return "ok"; };
     window.fk_mp_local = () => { fetch("/__mp/single", { method: "POST", body: "{}" }).then(() => location.reload()); return "ok"; };
     window.fk_ingame = on => { b.style.display = on ? "none" : ""; return "ok"; };
     window.addEventListener("keydown", e => { if (e.key === "F9" && !e.shiftKey) { e.preventDefault(); flip(); } else if (e.key === "Escape" && o.style.display === "flex") closep(); });

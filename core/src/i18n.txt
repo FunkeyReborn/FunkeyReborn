@@ -303,3 +303,7 @@ Désactivé@@Off@@Desactivado@@Aus
 Termine d'abord ce que tu fais@@Finish what you are doing first@@Termina primero lo que estás haciendo@@Beende zuerst, was du gerade machst
 Musique : @@Music: @@Música: @@Musik: 
 celle du jeu@@the usual one@@la de siempre@@die übliche
+Langue du jeu@@Language of the game@@Idioma del juego@@Sprache des Spiels
+Objets, messages, histoire, quêtes : le jeu redémarre@@Items, messages, story, quests: the game restarts@@Objetos, mensajes, historia, misiones: el juego se reinicia@@Gegenstände, Texte, Geschichte, Quests: Neustart
+Le jeu redémarre@@The game restarts@@El juego se reinicia@@Das Spiel startet neu
+Comme en 2007@@As in 2007@@Como en 2007@@Wie 2007

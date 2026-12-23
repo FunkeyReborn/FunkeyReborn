@@ -14,6 +14,7 @@ jobs:
       - run: python core/test_core.py
       - run: python launcher/test_hub.py
       - run: python launcher/test_tools.py
+      - run: python launcher/test_lang.py
       - run: python server/test_levels.py
       - run: python server/test_admin.py
       - run: python server/selftest.py

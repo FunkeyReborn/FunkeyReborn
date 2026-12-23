@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'core'))      # rdf codec
 sys.path.insert(0, os.path.join(HERE, '..', 'server'))    # local multiplayer server
 import rdf, abcpatch
 import mpserver, mpnet, fkplugins, adminpanel
-import hub, ifunk
+import hub, ifunk, lang
 
 RUFFLE_URL = 'https://registry.npmjs.org/@ruffle-rs/ruffle/-/ruffle-0.8.0.tgz'
 args = [a for a in sys.argv[1:]]
@@ -97,10 +97,15 @@ def load_cmd(section, name):
             px = data_path(name, section, '.xml'); data = open(px, 'r', encoding='latin-1').read()
         data = re.sub(r'^\s*<\?xml[^>]*\?>', '', data)
         if name == 'system' and section.upper() in ('RECYCLE', 'BOMBER'): data = with_cancelled(data)
+        if name == 'system': data = language().apply(section, data)
         return '<commands><load section="%s" name="%s" result="0" reason="">%s</load></commands>' % (section, name, data)
     except Exception as e:
         log('load failed', name, section, repr(e))
         return '<commands><load section="%s" name="%s" result="1" reason="Error loading file!" /></commands>' % (section, name)
+
+def language():
+    if 'lang' not in MPS: MPS['lang'] = lang.Lang(GAME, log)
+    return MPS['lang']
 
 def with_cancelled(data):
     """the parts of the game makers that Mattel took out before the release ("Cancelled Funkeys": Goya, Dali, Caution Wall) are still in recycle.rdf and
@@ -535,6 +540,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             except (OSError, ValueError, mpnet.JoinError) as e: b = None; log('levels: picture', m.group(1), repr(e))
             if not b: return s.send_error(404)
             s.send_response(200); s.send_header('Content-Type', 'image/jpeg'); s.send_header('Content-Length', str(len(b))); s.end_headers(); s.wfile.write(b); return
+        if p0 == '/__lang': return s.json(language().info())
         if p0 == '/__ifunk': return s.json(music().state())
         m = re.fullmatch(r'/__ifunk/(?:(recycle|bomber)/ifunk-)?([a-z0-9]{2,20})\.mp3', p0)
         if m:
@@ -578,6 +584,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             except ValueError: d = {}
             music().change(d if isinstance(d, dict) else {}); return s.json({'ok': True})
         n = int(s.headers.get('Content-Length', 0)); body = s.rfile.read(min(n, 16 << 20)) or b'{}'       # profiles and pictures can be large
+        if s.path == '/__lang':                            # the language of the game; the page reloads after it
+            try: c = json.loads(body).get('lang', '')
+            except (ValueError, AttributeError): c = ''
+            return s.json({'ok': bool(s.headers.get('X-Fk')) and language().choose(c)})
         if s.path == '/__admin':                           # X-Fk: another web site cannot send this header
             if not s.headers.get('X-Fk') or HUB is None: return s.json({'ok': False})
             try: return s.json({'ok': True, 'url': admin_url()})
