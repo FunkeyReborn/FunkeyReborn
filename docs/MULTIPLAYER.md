@@ -28,7 +28,8 @@ The original game only tests the server with a guest login and disconnects at on
 logs the player in once the profile is loaded (`ModAPI.net.autoLogin` in `core/src/core.as`). The built-in server creates the account from the profile name.
 Your save stays a local file: it is not synchronised with the server copy in this mode.
 
-On somebody else's server a name that has no account there plays as a guest: the lab opens, but guest purchases last for the session only.
+On somebody else's server a name that has no account there plays as a guest, under the profile name (`Leo2` if `Leo` is taken): games, chat and the lab work,
+friends and purchases last for the session only.
 A Funkey name registered in the game's own options keeps working as before.
 
 ### Angus Manor and its elevator
@@ -90,10 +91,33 @@ Checked against the community servers: [UBFunkeysServer](https://github.com/Laut
 |---|---|
 | 0 Core, 1 Users, 7 Galaxy (profile save/load, leaderboards) | yes |
 | 10 Trunk (Angus' Lab shop) | yes, everything free |
-| 2 Chat: lobbies, crib visits, presence, messages, world sync (`server/chat.py`) | yes, from the Terra protocol notes; not yet checked in the real game |
-| 12 Dominoes (Lillytadd Tiles) | yes, against FunkeyBot |
-| Other multiplayer games | not implemented, see below |
+| 2 Chat: lobbies, crib visits, presence, messages, world sync (`server/chat.py`) | yes, from the Terra protocol notes; rooms, messages, movement and crib visits checked with two real games |
+| 3-6, 8, 9, 11, 12 Multiplayer games (`server/mpgames.py`) | yes, all eight, see below |
 
-The game has 8 multiplayer games in all ([UB Funkeys DB](https://ubfunkeys-db.vercel.app/games)): Lillytadd Tiles (done), **Rock 'Em Sock 'Em Sprocket**, **Bombastic Billiards**, **Jongg Challenge**, **Rainbow Shootout**, **Funkey Fighters**, **Sushi Showdown** and **Rasteroids**. The other 41 games are single-player and never talk to the server (only the score is saved in the profile). Nobody has documented the board setup of the remaining seven; run the launcher with `--mp-debug` to log what the game sends.
+### Multiplayer games
+
+All eight multiplayer games of the game ([UB Funkeys DB](https://ubfunkeys-db.vercel.app/games)) can be played by two players on the same server,
+against a random opponent or a friend: **Sushi Showdown**, **Rock 'Em Sock 'Em Sprocket**, **Rainbow Shootout**, **Jongg Challenge**,
+**Bombastic Billiards**, **Funkey Fighters**, **Rasteroids** and **Lillytadd Tiles**. "Play again", chat bubbles, leaving and lost connections are handled.
+Both players need to be on the same server: one runs [FunkeyServer](https://github.com/FunkeyReborn/FunkeyServer), the others join it (F9).
+
+`FunkeyBot` only plays Lillytadd Tiles; it declines the others, which have their own computer opponent in "single player".
+
+| Game | Who decides |
+|---|---|
+| Sushi Showdown | server: turns (20 s), three missed turns lose |
+| Jongg Challenge | server: tiles (a new layout every game), legal pairs, points, bonuses, lives |
+| Lillytadd Tiles | server: tiles, legal moves, drawing, passing, three rounds; the clients count the points |
+| Rock 'Em Sock 'Em Sprocket | server: health, lives, points; the client of the attacker says whether a blow lands |
+| Rainbow Shootout | server: roles, five shots each, points; the client of the keeper says whether the ball is in |
+| Bombastic Billiards | server: 8-ball rules; the balls are simulated by both clients from the same shot |
+| Funkey Fighters | server: rounds and time; each client counts the damage its own character takes |
+| Rasteroids | server: turns and levels; the client of the player whose turn it is sends the state |
+
+The original server is gone, so its settings (delays, points, some rules) are guesses based on the code of each game and its single-player mode.
+The server trusts the clients for what only they can know: play with people you trust. The other 41 games are single-player and never talk to the server
+(only the score is saved in the profile). Tests: `py server/test_games.py`.
+
+The messages were read from the code of the games; [XmlMessageDoc](https://github.com/bluisblu/XmlMessageDoc) by bluisblu helped to confirm several of them.
 
 Chat rooms in the game: Rom Nexus (Laputta Station), U.F.U.N.K. Studios and Gabby Abbey (Funkeystown), Rewind Roost (Funkiki Island).

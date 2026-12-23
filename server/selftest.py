@@ -69,6 +69,12 @@ try:
     try: mpnet.connect('127.0.0.1', P, 'sesame'); check('server full', False)
     except mpnet.JoinError as e: check('server full', e.reason == 'full')
     C.s.close(); time.sleep(0.3)
+    same = [mpnet.connect('127.0.0.1', P, 'sesame', ident='L1')[0] for _ in range(3)]
+    try: mpnet.connect('127.0.0.1', P, 'sesame', ident='L2'); ok = False
+    except mpnet.JoinError as e: ok = e.reason == 'full'
+    check('the connections of one launcher are one player', ok)
+    for x in same: x.close()
+    time.sleep(0.3)
 
     print('admin')
     check('kick unknown', not net.kick('Nobody'))

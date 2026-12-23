@@ -32,6 +32,7 @@ opt('--as3', flag=True); AS3 = not opt('--no-as3', flag=True); MP = not opt('--n
 MPHOST = opt('--host', flag=True); MPJOIN = opt('--join', None); MPPW = opt('--password', None); MPNAME = opt('--name', None); MPMAX = opt('--max-players', None)
 MPPORT = opt('--mp-port', None); DEDICATED = opt('--server', flag=True); MENU = opt('--menu', flag=True)
 RENDERER = opt('--renderer', None); QUALITY = opt('--quality', None); SIZE = opt('--size', None); PORT = int(opt('--port', '8765')); BROWSER = opt('--browser', None)
+LAUNCHER_ID = os.urandom(8).hex()        # a server recognizes the connections of one player by it
 GAME = os.path.abspath(args[0] if args else os.environ.get('FK_GAME') or os.path.join(HERE, '..', '..'))   # FunkeyReborn\launcher -> game folder
 RUF = os.path.join(HERE, 'ruffle'); WEB = os.path.join(HERE, 'web')
 LOG = open(os.path.join(HERE, 'launcher.log'), 'a', encoding='utf-8', errors='replace')
@@ -121,6 +122,17 @@ def create_user(hinta, hintq, savepassword, password, name):
     new = cur.replace('</users>', '') + '<user gname="%s" hinta="%s" hintq="%s" savepassword="%s" password="%s" name="%s" /></users>' % (q(name), q(hinta), q(hintq), q(savepassword), q(password), q(name))
     write_rdf(p, new); log('user added', name)
 
+def save_snapshot(b64):
+    """last picture of an AS3 mini-game, shown behind its result (the wrapper waits for the answer before it shows the result)"""
+    try:
+        d = base64.b64decode(b64)
+        if d[:2] != b'\xff\xd8': return False
+        p = os.path.join(GAME, 'misc', 'tmp', 'gosnapshot.jpg'); os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'wb') as f: f.write(d)
+        return True
+    except (OSError, ValueError) as e:
+        log('snapshot not saved', repr(e)); return False
+
 def host(cmd, argstr):
     """-> (messages for _level0.msg, js action)"""
     out = []; js = None
@@ -147,8 +159,10 @@ def host(cmd, argstr):
             elif tag == 'radicaclose': js = 'close'; STATE['stop'] = True
             elif tag == 'as3_load' and not AS3: out.append('<leavegame />'); log('AS3 part is off (--no-as3): sent <leavegame />')
             elif tag == 'as3_load': out += ['<getstaticdata />', '<getgamedata />', '<getugsettings />']; js = 'as3_show'     # same answers as OpenFK
-            elif tag == 'as3_close': out.append('<leavegame />'); js = 'as3_hide'
+            elif tag == 'as3_close': js = 'as3_close'          # the game leaves by itself; no <leavegame /> as in OpenFK, it would also cancel "play again"
             elif tag == 'as3_setcurrentid': js = 'as3_hide'
+            elif tag == 'save_jpeg': js = 'as3_jpeg_ok' if save_snapshot(c.get('str', '')) else 'as3_jpeg_failed'
+            elif tag == 'as3_transit': out += [ET.tostring(x, encoding='unicode') for x in c]                 # AS3 wrapper -> game
             elif tag == 'log' and MPDEBUG: log('game', ' '.join(params)[:300])
             elif tag in ('log', 'staticstorage', 'netcommands', 'readytorecieve', 'readytoreceive'): pass
             else: log('unhandled command', tag)
@@ -194,7 +208,7 @@ def apply_conn():
     c = load_conn(); srv = c.get('server') or 'local'
     if srv != 'local':
         try:
-            h_, p_ = mpnet.parse_address(srv); sk, _ = mpnet.connect(h_, p_, c.get('password', ''), timeout=4); sk.close()
+            h_, p_ = mpnet.parse_address(srv); sk, _ = mpnet.connect(h_, p_, c.get('password', ''), timeout=4, ident=LAUNCHER_ID); sk.close()
             MPS.update(mode='join', join=(h_, p_, c.get('password', '')), error=''); print('Online server: %s:%d' % (h_, p_), flush=True)
         except (mpnet.JoinError, ValueError) as e:
             MPS['error'] = getattr(e, 'reason', 'bad'); print('Server %s not available (%s): using the local server instead.' % (srv, MPS['error']), flush=True); log('mp: fallback to local', srv, MPS['error'])
@@ -223,7 +237,7 @@ def mp_action(act, b):
             _, info = mpnet.connect(host, port, '', query=True, timeout=4); return {'ok': True, 'info': info}
         if act == 'join':
             host, port = mpnet.parse_address(b.get('address', ''))
-            sk, info = mpnet.connect(host, port, b.get('password', ''), timeout=5)       # a real handshake: wrong password / full / banned show up here
+            sk, info = mpnet.connect(host, port, b.get('password', ''), timeout=5, ident=LAUNCHER_ID)       # a real handshake: wrong password / full / banned show up here
             sk.close(); stop_hosting()
             MPS.update(mode='join', join=(host, port, b.get('password', '')), error='')
             save_conn(server='%s:%d' % (host, port), password=b.get('password', '')); return {'ok': True, 'info': info}
@@ -283,7 +297,7 @@ def ws_serve(h):
     remote = None; sess = None
     if MPS['mode'] == 'join':
         host, port, pw = MPS['join']
-        try: remote, _ = mpnet.connect(host, port, pw)
+        try: remote, _ = mpnet.connect(host, port, pw, ident=LAUNCHER_ID); MPS['error'] = ''
         except mpnet.JoinError as e:
             MPS['error'] = e.reason; log('mp: join failed', host, port, e.reason)
             try: send_frame(8, struct.pack('>H', 1011) + e.reason.encode())
@@ -375,7 +389,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def json(s, o, code=200):
         b = json.dumps(o).encode(); s.send_response(code); s.send_header('Content-Type', 'application/json'); s.send_header('Content-Length', str(len(b))); s.end_headers(); s.wfile.write(b)
     def do_POST(s):
-        n = int(s.headers.get('Content-Length', 0)); body = s.rfile.read(min(n, 65536)) or b'{}'
+        n = int(s.headers.get('Content-Length', 0)); body = s.rfile.read(min(n, 16 << 20)) or b'{}'       # profiles and pictures can be large
         if s.path.startswith('/__mp/'):
             try: b = json.loads(body)
             except Exception: b = {}

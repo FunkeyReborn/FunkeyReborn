@@ -13,5 +13,6 @@ jobs:
         with: { python-version: '${{ matrix.python }}' }
       - run: python core/test_core.py
       - run: python server/selftest.py
+      - run: python server/test_games.py
       - run: python server/test_launcher_mp.py
         if: runner.os == 'Linux'

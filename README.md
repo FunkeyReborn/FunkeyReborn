@@ -6,7 +6,7 @@
 
 > Fan project. Not affiliated with, endorsed by, or sponsored by Mattel / Radica. **No game files are included**: you need your own copy of U.B. Funkeys.
 
-> **Status:** working and tested on a real PC. AS3 mini-games and the local multiplayer server are still rough, feedback is welcome. See [Known limits](#known-limits).
+> **Status:** working and tested on a real PC. AS3 mini-games and the multiplayer server are still young, feedback is welcome. See [Known limits](#known-limits).
 
 ## Install (3 steps)
 
@@ -54,7 +54,7 @@ Launcher options: `--no-as3` (no AS3 bridge) · `--no-mp` (no local server, 100%
 ## Known limits
 
 - **AS3 support is rough.** Paradox Green games (Lillytadd Tiles, Rasteroids) and user levels run on a hidden second Ruffle player through a LocalConnection bridge. They work but expect glitches. Some games need the right Funkey (Tadd for Lillytadd, Rastro for Rasteroids).
-- **Multiplayer:** the game always runs on its own built-in local server and logs you in automatically with your profile name, no registration (friends, chat, Angus' Lab); F8 > Online, the globe button or F9 joins somebody else's server instead (see [docs/MULTIPLAYER.md](docs/MULTIPLAYER.md)). To host a server for friends, use [FunkeyServer](https://github.com/FunkeyReborn/FunkeyServer). It is experimental: Unique Funkey names, accounts, online profile copy and the always-online `FunkeyBot` friend work; real player-to-player games and online Rasteroids are not finished.
+- **Multiplayer:** the game always runs on its own built-in local server and logs you in automatically with your profile name, no registration (friends, chat, Angus' Lab); F8 > Online, the globe button or F9 joins somebody else's server instead (see [docs/MULTIPLAYER.md](docs/MULTIPLAYER.md)). To host a server for friends, use [FunkeyServer](https://github.com/FunkeyReborn/FunkeyServer). All eight multiplayer games can be played by two players on the same server; `FunkeyBot`, the always-online friend, plays Lillytadd Tiles. It is still young: tell us what goes wrong.
 - Mods are AS2 and live in the main movie, so the overlay is hidden while an AS3 minigame is on top.
 - The mod compiler supports a **subset** of ActionScript 2 (no `break`, `continue`, `try`, `switch`, classes). See the SDK docs.
 - Launcher messages are partly in French for now.
