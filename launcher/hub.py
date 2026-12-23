@@ -70,6 +70,12 @@ class WinHub:
                 out.append((inst, srv, g + ['{a5dcbf10-6530-11d2-901f-00c04fb951ed}']))
         return out
 
+    @staticmethod
+    def present(inst):
+        """is this hub plugged in now? Works without any driver (Windows calls it an unknown device then)"""
+        try: node = ctypes.c_uint32(); return ctypes.WinDLL('cfgmgr32').CM_Locate_DevNodeW(ctypes.byref(node), ctypes.c_wchar_p('USB\\VID_%04X&PID_%04X\\%s' % (VID, PID, inst)), 0) == 0
+        except (OSError, AttributeError): return False
+
     @classmethod
     def find(cls):
         """-> opened hub, None when there is none"""
@@ -77,6 +83,7 @@ class WinHub:
         k32.CreateFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p]
         k32.CloseHandle.argtypes = [ctypes.c_void_p]; plugged = None
         for inst, srv, guids in cls.entries():
+            if srv.lower() != 'winusb' and cls.present(inst): plugged = 'driver'
             for g in guids:
                 path = '\\\\?\\usb#vid_%04x&pid_%04x#%s#%s' % (VID, PID, inst.lower(), g.lower())
                 h = k32.CreateFileW(path, 0xC0000000, 3, None, 3, 0x40000080, None)
@@ -305,9 +312,9 @@ if __name__ == '__main__':
     B = backend(); print('U.B. Funkeys hub test (Ctrl+C to stop)\nsystem: %s, Python %s' % (sys.platform, sys.version.split()[0]))
     if B is WinHub:
         e = WinHub.entries()
-        for inst, srv, g in e: print('seen: %s   driver: %s   interfaces: %d' % (inst, srv or '(none)', len(g) - 1))
+        for inst, srv, g in e: print('seen: %s   plugged in: %s   driver: %s   interfaces: %d' % (inst, 'yes' if WinHub.present(inst) else 'no', srv or '(none)', len(g) - 1))
         if not e: print('This PC has never seen the hub (USB %04X:%04X).' % (VID, PID))
-    HELP = {'off': 'No hub found. Plug it in.', 'driver': 'The hub is there but not with the WinUSB driver (or libusb is missing on macOS): see docs/HUB.md.', 'denied': 'The hub is there but this program may not open it: close the other game, or see docs/HUB.md (Linux).', 'on': 'Hub connected. Put a Funkey on it.'}
+    HELP = {'off': 'No hub found. Plug it in.', 'driver': 'The hub is plugged in, but it needs the WinUSB driver. Install it once with Zadig (https://zadig.akeo.ie): see docs/HUB.md.' if sys.platform == 'win32' else 'libusb is missing: see docs/HUB.md.', 'denied': 'The hub is there but this program may not open it: close the other game, or see docs/HUB.md (Linux).', 'on': 'Hub connected. Put a Funkey on it.'}
     s = Hub(log=lambda *a: None); s.start(); n = 0; raw = None
     try:
         while True:
