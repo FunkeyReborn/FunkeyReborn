@@ -2,7 +2,7 @@
 
 Got a U.B. Funkeys hub and the toys? Plug it in: the Funkey you put on it becomes your Funkey in the game, in the menus and in the worlds. Take it off and you are U.B. again.
 
-**Status: new.** The reading code follows the original program (`MegaByte.exe`) step by step and was tested with a simulated hub, not with a real one yet. If you own a hub, please run the test below and send us what it prints.
+**Status: new.** The reading code follows the original program (`MegaByte.exe`) step by step and was tested with a simulated hub. A real one connects on Windows and answers "nothing on it"; reading a toy is still being checked. If you own a hub, please run the test below and send us what it prints.
 
 Contents: [Windows](#windows) · [Linux](#linux) · [macOS](#macos) · [Test](#test) · [Link a toy](#link-a-toy-to-another-funkey) · [How it works](#how-it-works)
 
@@ -35,7 +35,7 @@ Then unplug the hub and plug it in again.
 
 ## Test
 
-Close the game, then run `Test_hub.bat` (Windows) or `python3 FunkeyReborn/launcher/hub.py`. Put a Funkey on the hub, take it off, try a second one. For each one it prints the number of the toy and the raw values:
+Close the game, then run `Test_hub.bat` (Windows) or `python3 FunkeyReborn/launcher/hub.py`. Put a Funkey on the hub, take it off, try a second one. Everything is also written to `launcher/hub_test.txt`. For each one it prints the number of the toy and the raw values:
 
 ```
 Funkey number 71 = 00000047

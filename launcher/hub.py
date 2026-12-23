@@ -107,10 +107,11 @@ class WinHub:
         u.WinUsb_ControlTransfer.argtypes = [P, Setup, P, ctypes.c_ulong, P, P]; u.WinUsb_ReadPipe.argtypes = [P, ctypes.c_ubyte, P, ctypes.c_ulong, P, P]
         w = P()
         if not u.WinUsb_Initialize(h, ctypes.byref(w)): raise HubError('driver')
-        s.w = w; s.ep = None
+        s.w = w; s.ep = None; s.pipes = []
         for i in range(8):
             p = Pipe()
             if not u.WinUsb_QueryPipe(w, 0, i, ctypes.byref(p)): break
+            s.pipes.append('%02x type %d size %d every %d' % (p.id, p.type, p.size, p.interval))
             if p.id & 0x80 and s.ep is None: s.ep, s.size = p.id, p.size
         if s.ep is None: u.WinUsb_Free(w); raise HubError('io')
         t = ctypes.c_ulong(1000)
@@ -118,7 +119,9 @@ class WinHub:
 
     def control(s, request):
         b = ctypes.create_string_buffer(8); n = ctypes.c_ulong()
-        return bool(s.lib.WinUsb_ControlTransfer(s.w, s.Setup(0xA0, request, 0, 0, 8), b, 8, ctypes.byref(n), None))
+        ok = bool(s.lib.WinUsb_ControlTransfer(s.w, s.Setup(0xA0, request, 0, 0, 8), b, 8, ctypes.byref(n), None))
+        s.answer = 'ok, %d bytes %s' % (n.value, b.raw[:n.value].hex(' ')) if ok else 'refused, error %d' % ctypes.get_last_error()
+        return ok
 
     def read(s):
         """-> bytes, b'' when the hub had nothing to say"""
@@ -240,7 +243,7 @@ class Hub(threading.Thread):
     """watches the hub in the background.  state: off | driver | denied | on;  toy: number, NONE or None (not known yet).
     `seq` goes up at every change; wait(seq) blocks until then.  links: {toy number: Funkey id} (toys given to another Funkey)"""
     def __init__(s, links_file=None, log=print):
-        super().__init__(daemon=True, name='fk-hub'); s.log = log; s.file = links_file; s.state = 'off'; s.toy = None; s.seq = 1; s.cv = threading.Condition(); s.links = {}; s.quit = False; s.raw = None
+        super().__init__(daemon=True, name='fk-hub'); s.log = log; s.file = links_file; s.state = 'off'; s.toy = None; s.seq = 1; s.cv = threading.Condition(); s.links = {}; s.quit = False; s.raw = None; s.count = s.starts = 0; s.hub = None
         try:
             with open(links_file, encoding='utf-8') as f: s.links = {int(k): v for k, v in json.load(f).items() if isinstance(v, str)}
         except (OSError, ValueError, TypeError, AttributeError): pass
@@ -296,10 +299,13 @@ class Hub(threading.Thread):
                 time.sleep(0.1)
 
     def follow(s, h):
-        h.control(0); s.set('on', None); last = None; same = 0
+        s.hub = h; h.control(0); s.starts += 1; s.set('on', None); last = None; same = 0; heard = time.time()
         while not s.quit:
             r = h.read()
-            if not r: continue
+            if not r:                                        # silent: ask it to start again, it then says what stands on it
+                if time.time() - heard > 2: h.control(0); s.starts += 1; heard = time.time()
+                continue
+            heard = time.time(); s.count += 1
             s.raw = r; t = decode(r); same = same + 1 if t == last else 1; last = t
             # a toy being put down gives odd values for a moment: ask for the same answer several times
             if t != BAD and same >= 3: s.set('on', t)
@@ -315,11 +321,20 @@ if __name__ == '__main__':
         for inst, srv, g in e: print('seen: %s   plugged in: %s   driver: %s   interfaces: %d' % (inst, 'yes' if WinHub.present(inst) else 'no', srv or '(none)', len(g) - 1))
         if not e: print('This PC has never seen the hub (USB %04X:%04X).' % (VID, PID))
     HELP = {'off': 'No hub found. Plug it in.', 'driver': 'The hub is plugged in, but it needs the WinUSB driver. Install it once with Zadig (https://zadig.akeo.ie): see docs/HUB.md.' if sys.platform == 'win32' else 'libusb is missing: see docs/HUB.md.', 'denied': 'The hub is there but this program may not open it: close the other game, or see docs/HUB.md (Linux).', 'on': 'Hub connected. Put a Funkey on it.'}
-    s = Hub(log=lambda *a: None); s.start(); n = 0; raw = None
+    out = None
+    try: out = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hub_test.txt'), 'w', encoding='utf-8')
+    except OSError: pass
+    def say(x, keep=True):
+        print('\r' + x.ljust(110), end='\n' if keep else '', flush=True)
+        if out: out.write(time.strftime('%H:%M:%S ') + x + '\n'); out.flush()
+    if B is WinHub: [say('seen: %s  plugged in: %s  driver: %s' % (i, WinHub.present(i), d)) for i, d, _ in WinHub.entries()]
+    s = Hub(log=lambda *a: None); s.start(); n = 0; raw = None; told = None; t0 = time.time(); c0 = 0
     try:
         while True:
             i = s.info()
-            if i['n'] != n: n = i['n']; print('\n' + (HELP.get(i['state'], i['state']) if not i['id'] else 'U.B. alone' if i['id'] == 'FFFFFFF0' else 'Funkey number %s = %s' % (i['toy'], i['id'])))
-            if s.raw and s.raw != raw: raw = s.raw; o, ref = ohms(raw) if len(raw) > 6 else ([], 0); print('  raw %s   ohms %s   reference %d   -> %s' % (raw.hex(' '), o, ref, {NONE: 'nothing', BAD: 'unreadable'}.get(decode(raw), decode(raw))))
-            time.sleep(0.15)
+            if i['n'] != n: n = i['n']; say(HELP.get(i['state'], i['state']) if not i['id'] else 'Nothing on the hub (U.B. alone)' if i['id'] == 'FFFFFFF0' else 'FUNKEY NUMBER %s = %s' % (i['toy'], i['id']))
+            if s.hub and told is not s.hub: told = s.hub; say('  start: %s   pipes: %s' % (getattr(told, 'answer', '?'), ' | '.join(getattr(told, 'pipes', [])) or '%02x' % getattr(told, 'ep', 0)))
+            if s.raw and s.raw != raw: raw = s.raw; o, ref = ohms(raw) if len(raw) > 6 else ([], 0); say('  raw %s   ohms %s   reference %d   -> %s' % (raw.hex(' '), o, ref, {NONE: 'nothing', BAD: 'unreadable'}.get(decode(raw), decode(raw))))
+            if s.state == 'on' and time.time() - t0 >= 2: say('  listening: %d messages in 2 s, %d in all, started %d times, last %s' % (s.count - c0, s.count, s.starts, raw.hex(' ') if raw else '-'), False); t0 = time.time(); c0 = s.count
+            time.sleep(0.1)
     except KeyboardInterrupt: s.stop()

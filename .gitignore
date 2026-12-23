@@ -3,6 +3,7 @@ __pycache__/
 *.bak
 *.orig
 launcher.log
+launcher/hub_test.txt
 launcher/ruffle/
 launcher/profile/
 hd/realesrgan/
