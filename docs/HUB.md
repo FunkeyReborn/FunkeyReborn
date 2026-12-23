@@ -2,7 +2,7 @@
 
 Got a U.B. Funkeys hub and the toys? Plug it in: the Funkey you put on it becomes your Funkey in the game, in the menus and in the worlds. Take it off and you are U.B. again.
 
-**Status: new.** The reading code follows the original program (`MegaByte.exe`) step by step and was tested with a simulated hub. A real one connects on Windows and answers "nothing on it"; reading a toy is still being checked. If you own a hub, please run the test below and send us what it prints.
+**Status: works with a real hub on Windows** (tried with four toys of 2007). Linux and macOS were only tested with a simulated hub. If you own a hub, please run the test below and send us what it prints.
 
 Contents: [Windows](#windows) · [Linux](#linux) · [macOS](#macos) · [Test](#test) · [Link a toy](#link-a-toy-to-another-funkey) · [How it works](#how-it-works)
 
@@ -42,7 +42,7 @@ Funkey number 71 = 00000047
   raw fe 2b 8b 6c cc 14 00   ohms [30429, 373113, 13461, 582312]   reference 20   -> 71
 ```
 
-`unreadable` for a moment while you put the toy down is normal. If it stays, clean the contacts under the toy and on the hub.
+`unreadable` for a moment while you put the toy down is normal. If it stays, clean the contacts under the toy and on the hub: a cotton bud and a little alcohol, hub unplugged, then let it dry. The test says which of the four contacts does not touch. With one bad contact the toy is still recognised (the check digit gives the missing one), with two it is not.
 
 ## Link a toy to another Funkey
 

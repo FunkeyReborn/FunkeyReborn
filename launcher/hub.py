@@ -37,6 +37,21 @@ def decode(r):
     return d[0] + 10 * d[1] + 100 * d[2]
 
 
+def digits(r):
+    """the four digits of a report; None = this contact does not touch, -1 = a value that is no digit"""
+    return [None if x == 0 or x > HIGH[9] else next((n for n in range(10) if LOW[n] <= x <= HIGH[n]), -1) for x in ohms(r)[0]]
+
+
+def repair(r):
+    """like decode, but when just one of the four contacts does not touch, the check digit gives the missing one"""
+    t = decode(r)
+    if t != BAD or len(r) < 7: return t
+    d = digits(r)
+    if d.count(None) != 1 or -1 in d: return BAD
+    i = d.index(None); d[i] = 0; d[i] = sum(d[:3]) % 10 if i == 3 else (d[3] - sum(d[:3])) % 10
+    return d[0] + 10 * d[1] + 100 * d[2]
+
+
 def encode(number, ref=20):
     """toy number -> the report a hub would send (tests)"""
     if number == NONE: return bytes(7)
@@ -299,16 +314,21 @@ class Hub(threading.Thread):
                 time.sleep(0.1)
 
     def follow(s, h):
-        s.hub = h; h.control(0); s.starts += 1; s.set('on', None); last = None; same = 0; heard = time.time()
+        s.hub = h; h.control(0); s.starts += 1; s.set('on', None); last = None; same = whole = 0; since = heard = time.time()
         while not s.quit:
             r = h.read()
             if not r:                                        # silent: ask it to start again, it then says what stands on it
                 if time.time() - heard > 2: h.control(0); s.starts += 1; heard = time.time()
                 continue
             heard = time.time(); s.count += 1
-            s.raw = r; t = decode(r); same = same + 1 if t == last else 1; last = t
-            # a toy being put down gives odd values for a moment: ask for the same answer several times
-            if t != BAD and same >= 3: s.set('on', t)
+            s.raw = r; t = repair(r); exact = decode(r) == t; now = time.time()
+            if t != last: last = t; since = now; same = whole = 0
+            same += 1; whole += exact
+            if t == BAD: continue
+            # Old contacts flicker, and a toy being put down gives odd values for a moment.  A complete reading is trusted after 3 reports,
+            # one with a worked out digit has to stay longer, and a toy is only gone when the hub stays empty for half a second.
+            wait = (0.5 if s.toy is not None and s.toy >= 0 else 0) if t == NONE else 0 if whole >= 3 else 1 if s.toy is not None and s.toy >= 0 else 0.3
+            if same >= 3 and now - since >= wait: s.set('on', t)
         h.control(2)
 
     def stop(s): s.quit = True
@@ -321,6 +341,10 @@ if __name__ == '__main__':
         for inst, srv, g in e: print('seen: %s   plugged in: %s   driver: %s   interfaces: %d' % (inst, 'yes' if WinHub.present(inst) else 'no', srv or '(none)', len(g) - 1))
         if not e: print('This PC has never seen the hub (USB %04X:%04X).' % (VID, PID))
     HELP = {'off': 'No hub found. Plug it in.', 'driver': 'The hub is plugged in, but it needs the WinUSB driver. Install it once with Zadig (https://zadig.akeo.ie): see docs/HUB.md.' if sys.platform == 'win32' else 'libusb is missing: see docs/HUB.md.', 'denied': 'The hub is there but this program may not open it: close the other game, or see docs/HUB.md (Linux).', 'on': 'Hub connected. Put a Funkey on it.'}
+    def verdict(r):
+        t = repair(r); d = digits(r) if len(r) > 6 else []; open_ = [str(i + 1) for i, x in enumerate(d) if x is None]
+        if t == NONE: return 'nothing'
+        return ('unreadable' if t == BAD else str(t)) + ('   contact %s does not touch' % ' and '.join(open_) if open_ else '')
     out = None
     try: out = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hub_test.txt'), 'w', encoding='utf-8')
     except OSError: pass
@@ -334,7 +358,7 @@ if __name__ == '__main__':
             i = s.info()
             if i['n'] != n: n = i['n']; say(HELP.get(i['state'], i['state']) if not i['id'] else 'Nothing on the hub (U.B. alone)' if i['id'] == 'FFFFFFF0' else 'FUNKEY NUMBER %s = %s' % (i['toy'], i['id']))
             if s.hub and told is not s.hub: told = s.hub; say('  start: %s   pipes: %s' % (getattr(told, 'answer', '?'), ' | '.join(getattr(told, 'pipes', [])) or '%02x' % getattr(told, 'ep', 0)))
-            if s.raw and s.raw != raw: raw = s.raw; o, ref = ohms(raw) if len(raw) > 6 else ([], 0); say('  raw %s   ohms %s   reference %d   -> %s' % (raw.hex(' '), o, ref, {NONE: 'nothing', BAD: 'unreadable'}.get(decode(raw), decode(raw))))
+            if s.raw and s.raw != raw: raw = s.raw; o, ref = ohms(raw) if len(raw) > 6 else ([], 0); say('  raw %s   ohms %s   reference %d   -> %s' % (raw.hex(' '), o, ref, verdict(raw)))
             if s.state == 'on' and time.time() - t0 >= 2: say('  listening: %d messages in 2 s, %d in all, started %d times, last %s' % (s.count - c0, s.count, s.starts, raw.hex(' ') if raw else '-'), False); t0 = time.time(); c0 = s.count
             time.sleep(0.1)
     except KeyboardInterrupt: s.stop()

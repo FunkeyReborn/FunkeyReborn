@@ -23,9 +23,18 @@ check('nothing on the hub', hub.decode(bytes(7)) == hub.NONE and hub.decode(byte
 r = bytearray(hub.encode(71)); r[3], x = hub.encode(72)[3], r[3]
 check('wrong check digit', hub.decode(bytes(r)) == hub.BAD); check('short report, open contacts', hub.decode(b'\1\2') == hub.BAD and hub.decode(bytes([255, 255, 255, 255, 255, 20, 0])) in (hub.BAD, 0))
 check('no measure crosses into another digit', all(hub.HIGH[i] < hub.LOW[i + 1] for i in range(9)))
+# reports of a real hub with worn contacts (toys 70, 35, 71 and 50)
+R = lambda x: hub.repair(bytes.fromhex(x))
+check('real reports', [hub.decode(bytes.fromhex(x)) for x in ('ff4dff4eccba00', 'c417f182caa900', 'ffffff4aff0000')] == [70, 35, hub.NONE])
+check('one contact open: worked out', [R(x) for x in ('b6cdcf7dce8400', 'b6e8cc7dce8100', '50ffe680cd9f00', 'fcc7fdffc8b700', 'fbc6fcffc8b700')] == [35, 35, 71, 50, 50])
+check('two contacts open, or a wrong value: unreadable', {R(x) for x in ('b6ffc6ffce7200', 'e3ffe5ffcc9d00', 'daff49ffdc9200', 'b2fff7d5fe7c00', 'e4c7fdffc8b700')} == {hub.BAD})
+def opened(n, i):
+    r = bytearray(hub.encode(n)); r[i] = 255; r[4] |= 3 << 2 * i; return bytes(r)
+check('any single contact, every number', all(hub.repair(opened(n, i)) == n for n in range(1000) for i in range(4)))
 links = os.path.join(d, 'data', 'hub.json'); h = hub.Hub(links, lambda *a: None); h.start()
 check('no hub', until(h, state='off', id='')); put('none'); check('plugged in, empty', until(h, state='on', id='FFFFFFF0', toy=''))
 put('71'); check('Scratch', until(h, id='00000047', toy='71')); n = h.info()['n']; put('bad'); time.sleep(0.6); check('unreadable values change nothing', h.info()['n'] == n)
+put('none'); time.sleep(0.2); put('71'); time.sleep(0.3); check('a contact that flickers does not take the toy away', h.info()['n'] == n)
 t = time.time(); check('waiting for a change comes back in time', h.wait(n, 0.4)['n'] == n and 0.3 < time.time() - t < 2)
 put('700'); until(h, toy='700'); check('link', h.link('0F56BFC8') and until(h, id='0F56BFC8', linked=True)); check('the link is kept', hub.Hub(links, print).links == {700: '0F56BFC8'})
 check('unlink', h.link('') and until(h, id='000002BC', linked=False)); put('none'); until(h, id='FFFFFFF0'); check('nothing to link', not h.link('00000047'))
