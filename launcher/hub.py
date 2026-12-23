@@ -129,8 +129,7 @@ class WinHub:
             s.pipes.append('%02x type %d size %d every %d' % (p.id, p.type, p.size, p.interval))
             if p.id & 0x80 and s.ep is None: s.ep, s.size = p.id, p.size
         if s.ep is None: u.WinUsb_Free(w); raise HubError('io')
-        t = ctypes.c_ulong(1000)
-        for ep in (s.ep, 0): u.WinUsb_SetPipePolicy(w, ep, 3, 4, ctypes.byref(t))          # PIPE_TRANSFER_TIMEOUT
+        for ep, ms in ((s.ep, 100), (0, 1000)): u.WinUsb_SetPipePolicy(w, ep, 3, 4, ctypes.byref(ctypes.c_ulong(ms)))          # PIPE_TRANSFER_TIMEOUT
 
     def control(s, request):
         b = ctypes.create_string_buffer(8); n = ctypes.c_ulong()
@@ -184,7 +183,7 @@ class LinuxHub:
     def read(s):
         import errno
         b = ctypes.create_string_buffer(s.size)
-        try: n = s.ioctl(s.fd, s._no(0xC0000000, 2, struct.calcsize('IIIP')), struct.pack('IIIP', s.ep, s.size, 1000, ctypes.addressof(b))); return b.raw[:n]
+        try: n = s.ioctl(s.fd, s._no(0xC0000000, 2, struct.calcsize('IIIP')), struct.pack('IIIP', s.ep, s.size, 100, ctypes.addressof(b))); return b.raw[:n]
         except OSError as e:
             if e.errno == errno.ETIMEDOUT: return b''
             raise HubError('gone')
@@ -229,7 +228,7 @@ class LibusbHub:
 
     def control(s, request): return s.lib.libusb_control_transfer(s.h, 0xA0, request, 0, 0, ctypes.create_string_buffer(8), 8, 1000) >= 0
     def read(s):
-        b = ctypes.create_string_buffer(s.size); n = ctypes.c_int(); r = s.lib.libusb_interrupt_transfer(s.h, s.ep, b, s.size, ctypes.byref(n), 1000)
+        b = ctypes.create_string_buffer(s.size); n = ctypes.c_int(); r = s.lib.libusb_interrupt_transfer(s.h, s.ep, b, s.size, ctypes.byref(n), 100)
         if r in (0, -7): return b.raw[:n.value]
         raise HubError('gone')
     def close(s): s.lib.libusb_close(s.h)
@@ -314,14 +313,14 @@ class Hub(threading.Thread):
                 time.sleep(0.1)
 
     def follow(s, h):
-        s.hub = h; h.control(0); s.starts += 1; s.set('on', None); last = None; same = whole = 0; since = heard = time.time()
+        s.hub = h; h.control(0); s.starts += 1; s.set('on', None); last = cur = None; same = whole = 0; since = heard = time.time()
         while not s.quit:
-            r = h.read()
-            if not r:                                        # silent: ask it to start again, it then says what stands on it
-                if time.time() - heard > 2: h.control(0); s.starts += 1; heard = time.time()
-                continue
-            heard = time.time(); s.count += 1
-            s.raw = r; t = repair(r); exact = decode(r) == t; now = time.time()
+            r = h.read(); now = time.time()
+            # a real hub only speaks when a measure changes: silence means that its last report still holds
+            if r: heard = now; s.count += 1; s.raw = cur = r
+            elif now - heard > 2: h.control(0); s.starts += 1; heard = now
+            if not cur: continue
+            t = repair(cur); exact = decode(cur) == t
             if t != last: last = t; since = now; same = whole = 0
             same += 1; whole += exact
             if t == BAD: continue

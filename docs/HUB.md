@@ -52,7 +52,7 @@ Notes: during a mini-game the change waits until the end, like in the original. 
 
 ## How it works
 
-* USB `0E4C:7288`, vendor specific. Control request `bmRequestType A0, bRequest 0` (8 bytes in) starts the hub, `bRequest 2` stops it. Its first IN endpoint then sends reports of 7 bytes.
+* USB `0E4C:7288`, vendor specific. Control request `bmRequestType A0, bRequest 0` (8 bytes in) starts the hub, `bRequest 2` stops it. Its first IN endpoint then sends reports of 7 bytes, only when a measure changes: silence means nothing moved.
 * Bytes 0-3: low 8 bits of four 10 bit measures. Byte 4: their high bits, 2 each. Bytes 5-6: reference, little endian. A reference under 10 means nothing is on the hub.
 * A toy is four resistors: `ohms = (measure - reference) × 100000 / (1023 - measure)`. Each one stands for a digit:
 

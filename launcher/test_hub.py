@@ -39,6 +39,13 @@ t = time.time(); check('waiting for a change comes back in time', h.wait(n, 0.4)
 put('700'); until(h, toy='700'); check('link', h.link('0F56BFC8') and until(h, id='0F56BFC8', linked=True)); check('the link is kept', hub.Hub(links, print).links == {700: '0F56BFC8'})
 check('unlink', h.link('') and until(h, id='000002BC', linked=False)); put('none'); until(h, id='FFFFFFF0'); check('nothing to link', not h.link('00000047'))
 os.remove(F); check('unplugged', until(h, state='off', id='')); put('74'); check('plugged in again with a toy on', until(h, id='0000004A')); h.stop(); h.join(4); check('stops', not h.is_alive())
+# a real hub speaks once per change, then stays silent
+class Quiet:
+    said = [hub.encode(hub.NONE), hub.encode(71)]; starts = 0
+    def control(s, request): s.starts += 1; return True
+    def read(s): time.sleep(0.02); return s.said.pop(0) if s.said else b''
+q = hub.Hub(None, lambda *a: None); import threading; th = threading.Thread(target=q.follow, args=(Quiet(),)); th.start(); t0 = time.time()
+check('one report is enough', until(q, toy='71') and time.time() - t0 < 1); q.stop(); th.join(3)
 # Linux backend against a pretend kernel: numbers of the requests, layout of the structures, answers
 if sys.platform.startswith('linux'):
     import ctypes, errno, fcntl, struct
