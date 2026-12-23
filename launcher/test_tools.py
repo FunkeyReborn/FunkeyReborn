@@ -47,6 +47,9 @@ try:
     La.MPS.update(mode='single', join=None); os.remove(P); r = net_('<get_sh_levels gn="RECYCLE" tnpath="data/Leo/RECYCLE" save="1"/>'); check('lost picture: comes back from the server', len(r) == 1 and os.path.exists(P) and r[0].get('tnurl') == 'data/Leo/RECYCLE/Jump.jpg')
     La.host('SendMsg', '<commands><del_file path="data/Leo/RECYCLE/Jump.jpg"/></commands>'); La.host('SendMsg', '<commands><del_file path="data/Leo/profile.rdf"/></commands>'); check('delete a picture, and nothing else', not os.path.exists(P))
 
+    x = La.with_cancelled('<a/><!-- Goals --><!-- Cancelled Funkeys: <object><label>Goya</label><tags>funkey</tags></object> --><!-- cancelled <background id="1"/> --><object><tags>funkey</tags></object>')
+    check('cancelled objects are back, other comments stay', x == '<a/><!-- Goals --><object><label>Goya</label><tags>hazard</tags></object><!-- cancelled <background id="1"/> --><object><tags>funkey</tags></object>')
+
     # ---- iFunk
     os.makedirs(os.path.join(G, 'Music')); os.makedirs(os.path.join(G, 'games', 'ugassets')); mp3 = b'\xff\xfb\x90\x00' + b'\0' * 400
     for n in ('City Song.mp3', 'x.wav'): open(os.path.join(G, 'Music', n), 'wb').write(mp3)

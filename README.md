@@ -24,6 +24,8 @@ More: [docs/INSTALL.md](docs/INSTALL.md) (details) · [docs/TROUBLESHOOTING.md](
 
 **Funkey Tools:** make your own platform and plane games with the original editors of Ace and Mulch, share and rate them again, and play your own music with iFunk, the figure Mattel never released: [docs/FUNKEY_TOOLS.md](docs/FUNKEY_TOOLS.md).
 
+**Cut content:** Bandit, two trees, Taejo's car and more were left in the files of the game. The list, with proofs, and how to get them back: [docs/CUTTING_ROOM.md](docs/CUTTING_ROOM.md).
+
 ## How the pieces fit
 
 ```

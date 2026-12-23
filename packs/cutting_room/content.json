@@ -1,0 +1,121 @@
+{
+ "format": 1,
+ "id": "cutting_room",
+ "name": "Cutting Room",
+ "author": "FunkeyReborn",
+ "version": "1.0.0",
+ "funkeys": [
+  {
+   "id": "0BA2D170",
+   "name": "Bandit",
+   "url": "bandit.swf",
+   "series": "1",
+   "rarity": 0,
+   "text": "A Funkey of 2007 that never came out. His three colours were left in the files of the game.",
+   "like": "00000047"
+  },
+  {
+   "id": "0BA2D171",
+   "name": "Bandit",
+   "url": "banditR.swf",
+   "series": "1",
+   "rarity": 1,
+   "text": "A Funkey of 2007 that never came out. His three colours were left in the files of the game.",
+   "like": "00000047"
+  },
+  {
+   "id": "0BA2D172",
+   "name": "Bandit",
+   "url": "banditV.swf",
+   "series": "1",
+   "rarity": 2,
+   "text": "A Funkey of 2007 that never came out. His three colours were left in the files of the game.",
+   "like": "00000047"
+  }
+ ],
+ "items": [
+  {
+   "id": "41001",
+   "name": "Fruit tree",
+   "type": "4",
+   "loc": "floor",
+   "cost": 100,
+   "rarity": 0,
+   "file": "fruit_tree.swf",
+   "icon": "fruit tree _i.swf",
+   "ox": -122,
+   "oy": -275,
+   "busy": "0:0",
+   "on_items": false,
+   "area": "",
+   "variants": [
+    "Fruit tree"
+   ],
+   "shops": []
+  },
+  {
+   "id": "41002",
+   "name": "Solar tree",
+   "type": "4",
+   "loc": "floor",
+   "cost": 100,
+   "rarity": 0,
+   "file": "solar_tree.swf",
+   "icon": "solar tree_i.swf",
+   "ox": -125,
+   "oy": -255,
+   "busy": "0:0",
+   "on_items": false,
+   "area": "",
+   "variants": [
+    "Solar tree"
+   ],
+   "shops": []
+  }
+ ],
+ "decor": [],
+ "shop": {
+  "id": "390",
+  "name": "Cutting Room",
+  "look": "bluemart.swf",
+  "sells": [
+   "21a",
+   "21b",
+   "21c",
+   "21d",
+   "21e",
+   "21f",
+   "21g",
+   "1bb",
+   "1cc",
+   "1dd",
+   "1ee",
+   "8a",
+   "9a",
+   "12a",
+   "30a",
+   "31a",
+   "218a",
+   "218b",
+   "218c",
+   "218d",
+   "218e",
+   "218f",
+   "218g",
+   "242a",
+   "243b",
+   "245a",
+   "245b",
+   "245c",
+   "245d",
+   "245e",
+   "245f",
+   "245g",
+   "337e",
+   "467a",
+   "467b",
+   "468a",
+   "468b"
+  ]
+ }
+}

@@ -66,6 +66,9 @@ for k, v in (('id', '../x'), ('funkeys', [{'id': 'zz'}]), ('items', 5)):
     try: content.check_pack({**PK, k: v}); good = False
     except content.PackError: good = True
     check('damaged pack refused: ' + k, good)
+cr = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(content.__file__))), 'packs', 'cutting_room'); keep = {n: R(n) for n in BASE}; q = content.install_pack(g, cr); sells = q['shop']['sells']
+check('cutting room: Bandit, the trees, a shop that sells items the game already has', R('funkeys').count('mod="cutting_room"') == 3 and R('items').count('mod="cutting_room"') == 2 and all('<item id="%s"/>' % x in R('marts') for x in sells) and all(os.path.splitext(f)[1] == '.json' for f in os.listdir(cr)))
+content.remove_pack(g, 'cutting_room'); check('and back', keep == {n: R(n) for n in BASE})
 content.remove_pack(g, 'tp'); check('removing gives back the same data', {n: R(n) for n in BASE} == BASE and not os.path.exists(os.path.join(g, 'items', '12345.swf')))
 
 print('\n%d passed, %d failed' % (ok, fail)); sys.exit(1 if fail else 0)

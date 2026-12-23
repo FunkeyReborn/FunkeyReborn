@@ -97,9 +97,10 @@ def check_pack(p):
     for f in p['funkeys']:
         need(re.fullmatch(r'[0-9A-F]{8}', str(f.get('id'))) and re.fullmatch(r'[\w.-]+\.swf', str(f.get('url'))) and isinstance(f.get('name'), str) and re.fullmatch(r'([0-9A-F]{8})?', f.get('like') or ''), 'funkeys')
     for i in p['items']:
-        need(re.fullmatch(r'\d{1,5}', str(i.get('id'))) and int(i['id']) < 70000 and all(re.fullmatch(r'[\w.-]+\.swf', str(i.get(k))) for k in ('file', 'icon')) and i.get('loc') in ('floor', 'wall', 'all', 'air')
+        need(re.fullmatch(r'\d{1,5}', str(i.get('id'))) and int(i['id']) < 70000 and all(re.fullmatch(r'[\w. -]+\.swf', str(i.get(k))) for k in ('file', 'icon')) and i.get('loc') in ('floor', 'wall', 'all', 'air')
              and isinstance(i.get('variants'), list) and 1 <= len(i['variants']) <= 26 and all(re.fullmatch(r'\d+', str(s)) for s in i.get('shops') or []), 'items')
-    s = p.get('shop'); need(not s or (isinstance(s, dict) and re.fullmatch(r'\d+', str(s.get('id'))) and isinstance(s.get('look'), str)), 'shop')
+    s = p.get('shop'); need(not s or (isinstance(s, dict) and re.fullmatch(r'\d+', str(s.get('id'))) and isinstance(s.get('look'), str)
+         and isinstance(s.get('sells', []), list) and all(re.fullmatch(r'\d{1,5}[a-z]{1,2}', str(x)) for x in s.get('sells', []))), 'shop')        # sells: items the game already has
     return p
 
 
@@ -147,8 +148,8 @@ def add_rows(d, p):
             for n in ACCESS: d[n] = re.sub(r'<funkey\s+id="%s"\s*/>' % f['like'], lambda m: m.group(0) + '<funkey id="%s" mod="%s"/>' % (f['id'], pid), d[n])
     for i in p['items']:
         for s in i.get('shops') or []: d['marts'] = re.sub(r'(<mart\b[^>]*\bid="%s"[^>]*>[\s\S]*?<items>)' % s, lambda m: m.group(0) + ''.join('<item id="%s" mod="%s"/>' % (x, pid) for x in ids_of(i)), d['marts'], count=1)
-    if p.get('shop') and p['items']:
-        s = p['shop']; ids = [x for i in p['items'] for x in ids_of(i)]; acc = list(dict.fromkeys(re.findall(r'<funkey\b[^>]*\bid="([^"]+)"', d['funkeys'])))
+    if p.get('shop') and (p['items'] or p['shop'].get('sells')):
+        s = p['shop']; ids = [x for i in p['items'] for x in ids_of(i)] + s.get('sells', []); acc = list(dict.fromkeys(re.findall(r'<funkey\b[^>]*\bid="([^"]+)"', d['funkeys'])))
         d['marts'] = in_end(d['marts'], 'marts', ['<mart id="%s" url="%s" show-items="%d" currency="coins" mod="%s"><access>%s</access><items>%s</items></mart>' % (s['id'], esc(s['look']), len(ids), pid, ''.join('<funkey id="%s"/>' % a for a in acc), ''.join('<item id="%s"/>' % x for x in ids))])
         d['messages'] = in_end(d['messages'], 'messages', ['<message id="mart_%s" txt="%s" mod="%s"/>' % (s['id'], esc(s['name']), pid)])
 

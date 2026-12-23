@@ -96,10 +96,20 @@ def load_cmd(section, name):
         else:
             px = data_path(name, section, '.xml'); data = open(px, 'r', encoding='latin-1').read()
         data = re.sub(r'^\s*<\?xml[^>]*\?>', '', data)
+        if name == 'system' and section.upper() in ('RECYCLE', 'BOMBER'): data = with_cancelled(data)
         return '<commands><load section="%s" name="%s" result="0" reason="">%s</load></commands>' % (section, name, data)
     except Exception as e:
         log('load failed', name, section, repr(e))
         return '<commands><load section="%s" name="%s" result="1" reason="Error loading file!" /></commands>' % (section, name)
+
+def with_cancelled(data):
+    """the parts of the game makers that Mattel took out before the release ("Cancelled Funkeys": Goya, Dali, Caution Wall) are still in recycle.rdf and
+    bomber.rdf, as comments: back in the box, with the other hazards and obstacles"""
+    def one(m):
+        if 'cancelled' not in m.group(0).lower() or '<object>' not in m.group(0): return m.group(0)
+        objs = re.findall(r'<object>.*?</object>', m.group(0), re.S)
+        return ''.join(re.sub(r'<tags>funkey', '<tags>obstacle' if 'Caution Wall' in o else '<tags>hazard', o) for o in objs)
+    return re.sub(r'<!--.*?-->', one, data, flags=re.S)
 
 def write_rdf(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
