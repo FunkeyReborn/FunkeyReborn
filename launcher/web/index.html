@@ -25,7 +25,8 @@ window.addEventListener("load", () => {
         if (j.js === "close") { window.close(); }
         if (j.js === "as3_hide") { showAS3(false); }
         if (j.js === "as3_close") { closeAS3(); }
-        return (j.js === "as3_show" ? as3Ready().then(() => showAS3(true)) : Promise.resolve()).then(() => (j.msgs || []).reduce((pr, m) => pr.then(() => deliver(m)), Promise.resolve())); }).catch(() => {}); });
+        if (j.js === "as3_show") return startAS3(j.msgs || []);
+        return (j.msgs || []).reduce((pr, m) => pr.then(() => deliver(m)), Promise.resolve()); }).catch(() => {}); });
   };
   // ---- AS3 part (Paradox Green games, user levels): a second player runs MainAS3.swf, the page relays LocalConnection messages
   const AS3 = __AS3__;
@@ -33,13 +34,19 @@ window.addEventListener("load", () => {
   document.body.appendChild(box3);
   const p3 = r.createPlayer(); if (AS3) box3.appendChild(p3); p3.style.width = "100%"; p3.style.height = "100%"; p3.style.visibility = "hidden"; window.__p3 = p3;
   function showAS3(on) { p3.style.visibility = on ? "visible" : "hidden"; box3.style.pointerEvents = on ? "auto" : "none"; if (on) p3.focus(); else p.focus(); }
-  window.fk_lc_to_as3 = (m, a) => { console.info("[lc AS2>AS3] " + m + " " + String(a).slice(0, 120)); try { p3.lc_in(m, a); } catch (e) { console.warn("lc_in failed " + e); } };          // AS2 -> AS3
+  window.fk_lc_to_as3 = (m, a) => { if (String(a).indexOf("%3Cstatic") > 0) as3fed = true; console.info("[lc AS2>AS3] " + m + " " + String(a).slice(0, 120)); try { p3.lc_in(m, a); } catch (e) { console.warn("lc_in failed " + e); } };          // AS2 -> AS3
   window.fk_as3_to_as2 = (m, a) => { console.info("[lc AS3>AS2] " + m + " " + String(a).slice(0, 120)); try { p.h_lc(m, a); } catch (e) { console.warn("h_lc failed " + e); } };           // AS3 -> AS2
-  // each game starts in a fresh wrapper: it is loaded again when a game is closed, and the next one waits for it
-  let as3ok = false, as3again = false;
-  function as3Ready() { return new Promise(res => { let n = 0; const t = () => { if (as3ok || n++ > 600) res(); else setTimeout(t, 100); }; t(); }); }
-  function closeAS3() { showAS3(false); as3ok = false; as3again = true; p3.load({ url: "/as3shell.swf" }); }
-  window.as3_loaded = () => { as3ok = true; console.info("[as3_loaded]"); if (as3again) return; return deliver('<?xml version="1.0" encoding="UTF-8"?><commands><as3_loaded id="1" path="MainAS3.swf" result="0" err="" /></commands>'); };
+  // Each game starts in a fresh wrapper, loaded again when a game is closed. The wrapper asks the game for its settings once, when it starts:
+  // that question gets no answer if no mini-game was open yet, then the host's messages make the game send them. Never both, the mini-game would start twice.
+  let as3fed = false;                          // the game has sent it the settings
+  const as3up = () => typeof p3.lc_in === "function" && typeof p3.WrapperCall === "function";       // the relay and the wrapper are running
+  function startAS3(msgs) {
+    showAS3(true);                             // first of all: Ruffle does not run a hidden player
+    return new Promise(res => { let n = 0; const t = () => { if (as3up() || n++ > 300) setTimeout(res, 300); else setTimeout(t, 100); }; t(); })
+      .then(() => as3fed ? null : msgs.reduce((pr, m) => pr.then(() => deliver(m)), Promise.resolve()));
+  }
+  function closeAS3() { showAS3(false); as3fed = false; try { delete p3.lc_in; delete p3.WrapperCall; } catch (e) {} p3.load({ url: "/as3shell.swf" }); }
+  window.as3_loaded = () => { console.info("[as3_loaded]"); return deliver('<?xml version="1.0" encoding="UTF-8"?><commands><as3_loaded id="1" path="MainAS3.swf" result="0" err="" /></commands>'); };
   // the AS3 wrapper talks to the host too: at the end of a game it saves a picture, waits for the answer, then sends the result to the AS2 game
   p3.onFSCommand = (cmd, args) => {
     console.info("[as3>host] " + cmd + " " + String(args).slice(0, 100));
