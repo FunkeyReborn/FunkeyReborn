@@ -283,3 +283,19 @@ Associer@@Link@@Asignar@@Verbinden
 Jouet associé à : @@Toy linked to: @@Juguete asignado a: @@Spielzeug verbunden mit: 
 Annuler@@Undo@@Deshacer@@Zurücksetzen
 Le jouet redevient lui-même@@The toy is itself again@@El juguete vuelve a ser él mismo@@Das Spielzeug ist wieder es selbst
+CRÉER UN JEU@@MAKE A GAME@@CREA UN JUEGO@@EIN SPIEL BAUEN
+Jeu de plateforme : crée, teste, partage@@Platform game: build, test, share@@Juego de plataformas: crea, prueba, comparte@@Jump-'n'-Run: bauen, testen, teilen
+Jeu d'avion : crée, teste, partage@@Plane game: build, test, share@@Juego de aviones: crea, prueba, comparte@@Flugzeugspiel: bauen, testen, teilen
+Ta musique dans le jeu@@Your music in the game@@Tu música en el juego@@Deine Musik im Spiel
+Remplace la musique des mondes et de la maison@@Replaces the music of the worlds and the crib@@Sustituye la música de los mundos y de la casa@@Ersetzt die Musik der Welten und der Bude
+Mes morceaux@@My songs@@Mis canciones@@Meine Lieder
+Tes MP3, une playlist par Funkey@@Your MP3 files, one playlist per Funkey@@Tus MP3, una lista por Funkey@@Deine MP3s, eine Playlist pro Funkey
+Choisir@@Choose@@Elegir@@Auswählen
+En lecture@@Now playing@@Sonando@@Läuft gerade
+Suivant@@Next@@Siguiente@@Weiter
+la musique du jeu@@the music of the game@@la música del juego@@die Musik des Spiels
+Activé@@On@@Activado@@An
+Désactivé@@Off@@Desactivado@@Aus
+Termine d'abord ce que tu fais@@Finish what you are doing first@@Termina primero lo que estás haciendo@@Beende zuerst, was du gerade machst
+Musique : @@Music: @@Música: @@Musik: 
+celle du jeu@@the usual one@@la de siempre@@die übliche

@@ -75,12 +75,18 @@ window.addEventListener("load", () => {
     function closep(){ o.style.display = "none"; f.src = "about:blank"; p.focus(); }
     function flip(){ o.style.display === "flex" ? closep() : openp(); }
     b.onclick = flip; o.onclick = e => { if (e.target === o) closep(); };
+    // iFunk: the panel of the songs (mode "list": playlists; "pick": the song of a game made with Ace or Mulch), and what the game must play
+    window.fk_ifunk_open = (mode, who, song) => { setTimeout(() => { f.src = "/ifunk.html?mode=" + mode + "&who=" + encodeURIComponent(who || "") + "&song=" + encodeURIComponent(song || ""); o.style.display = "flex"; }, 0); return "ok"; };
+    const ifsend = () => fetch("/__ifunk").then(r => r.json()).then(async d => { while (typeof p.h_ifunk !== "function") await new Promise(r => setTimeout(r, 400));
+      p.h_ifunk(d.on ? "1" : "", Object.keys(d.lists).map(k => k + "=" + d.lists[k].join(",")).join(";"), d.songs.concat(d.game).map(s => s.id + "=" + s.name).join("|")); }).catch(() => {});
+    ifsend();
+    window.fk_ifunk_turn = on => { fetch("/__ifunk", { method: "POST", headers: { "X-Fk": "1" }, body: JSON.stringify({ on: on === "1" }) }).then(ifsend); return "ok"; };
     window.fk_mp_open = () => { setTimeout(() => openp("join"), 0); return "ok"; };
     window.fk_mp_mode = () => mode;
     window.fk_mp_local = () => { fetch("/__mp/single", { method: "POST", body: "{}" }).then(() => location.reload()); return "ok"; };
     window.fk_ingame = on => { b.style.display = on ? "none" : ""; return "ok"; };
     window.addEventListener("keydown", e => { if (e.key === "F9" && !e.shiftKey) { e.preventDefault(); flip(); } else if (e.key === "Escape" && o.style.display === "flex") closep(); });
-    window.addEventListener("message", e => { if (e.data === "fk-close") closep(); if (e.data === "fk-reload") location.reload(); });
+    window.addEventListener("message", e => { if (e.data === "fk-close") closep(); if (e.data === "fk-ifunk") ifsend(); if (e.data && e.data.ifunkPick !== undefined) { closep(); p.h_ifunk_pick(String(e.data.ifunkPick)); } if (e.data === "fk-reload") location.reload(); });
     function st(){ fetch("/__mp/status").then(r => r.json()).then(d => { mode = d.mode === "join" ? d.join.host + ":" + d.join.port : "local"; err = d.error || "";
       b.className = err ? "err" : ""; b.lastChild.textContent = mode === "local" ? w[0] : w[1] + mode; b.title = "F9" + (err ? " - " + w[2] : ""); }).catch(() => {}); }
     st(); setInterval(st, 5000); })();

@@ -113,7 +113,7 @@ try:
     os.makedirs(os.path.join(d, 'mp', 'profiles', 'bobby'), exist_ok=True)
     open(os.path.join(d, 'mp', 'profiles', 'bobby', 'profile'), 'w').write('<profile sid="1"><trunk><familiars><f id="80002a" start="123" time="7200"/></familiars><moods><m id="80009a"/></moods></trunk></profile>')
     r = ask('<gua/>'); check('assets read from the profile', r and '<f id="80002a" p="123" c="120"' in r[0] and '<m id="80009a"' in r[0], r)
-    T.s.close()
+    T.s.close(); time.sleep(.4)          # the server needs a moment to free the place
 
     print('reference-server extras')
     E = Client(mpnet.connect('127.0.0.1', P, 'sesame')[0]); E.send('<a_lru n="Bobby" p="pw"/>'); E.recv()

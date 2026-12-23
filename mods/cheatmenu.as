@@ -25,8 +25,8 @@ CheatMenu.applyPrefs = function () {
 CheatMenu.ids = "@IDS@".split(",");
 CheatMenu.amount = 100;      // x1000 (restored from the saved settings below)
 CheatMenu.toastT = 0;
-CheatMenu.names = ["Triche", "Funkeys", "Mondes", "Boutiques", "Actions", "Graphismes", "Ambiance", "Météo", "Confort", "Maisons", "Mods", "Journal", "Saisons", "En ligne"];
-CheatMenu.sub = ["Argent, noix de coco et objets", "Changer de Funkey en jeu", "Choisis où te téléporter", "Ouvre la boutique de n'importe quel PNJ", "Laver le Funkey", "Rendu, netteté et affichage", "Cycle jour / nuit", "Pluie, neige, orage et brouillard", "Chronomètre et raccourcis", "Plusieurs maisons (crib) par profil", "Mods chargés et raccourcis", "Derniers messages du jeu (diagnostic)", "Saisons et événements", "Serveur, amis et labo d'Angus"];
+CheatMenu.names = ["Triche", "Funkeys", "Mondes", "Boutiques", "Actions", "Graphismes", "Ambiance", "Météo", "Confort", "Maisons", "Mods", "Journal", "Saisons", "En ligne", "Funkey Tools"];
+CheatMenu.sub = ["Argent, noix de coco et objets", "Changer de Funkey en jeu", "Choisis où te téléporter", "Ouvre la boutique de n'importe quel PNJ", "Laver le Funkey", "Rendu, netteté et affichage", "Cycle jour / nuit", "Pluie, neige, orage et brouillard", "Chronomètre et raccourcis", "Plusieurs maisons (crib) par profil", "Mods chargés et raccourcis", "Derniers messages du jeu (diagnostic)", "Saisons et événements", "Serveur, amis et labo d'Angus", "Funkey Tools"];
 CheatMenu.fk = "@FKG@".split(";");
 CheatMenu.fkPending = [];
 CheatMenu.fkQuery = "";
@@ -533,11 +533,11 @@ CheatMenu.build = function () {
     UI.label(sd, "nav", 20, 76, 150, CheatMenu.tr("MENU"), 10, UI.C.muted, true, "left");
     CheatMenu.tabs = [];
     CheatMenu.pages = [];
-    CheatMenu.rows = [[], [], [], [], [], [], [], [], [], [], [], [], [], []];
-    var icons = ["coin", "bolt", "arrow", "box", "nut", "monitor", "sun", "swap", "check", "box", "gear", "search", "sun", "globe"];
+    CheatMenu.rows = [[], [], [], [], [], [], [], [], [], [], [], [], [], [], []];
+    var icons = ["coin", "bolt", "arrow", "box", "nut", "monitor", "sun", "swap", "check", "box", "gear", "search", "sun", "globe", "note"];
     var i = 0;
-    while (i < 14) {
-        var t = UI.button(sd, "tab" + i, 10, 94 + i * 27, 170, 26, CheatMenu.tr(CheatMenu.names[i]), function () { CheatMenu.tab(this.index); }, "tab");
+    while (i < 15) {
+        var t = UI.button(sd, "tab" + i, 10, 93 + i * 26, 170, 25, CheatMenu.tr(CheatMenu.names[i]), function () { CheatMenu.tab(this.index); }, "tab");
         t.index = i;
         t.icon = icons[i];
         t.dirty = true;
@@ -1021,6 +1021,31 @@ CheatMenu.build = function () {
     o2.finish();
     CheatMenu.onRefresh();
 
+    // ================= page 14 : FUNKEY TOOLS (mods/funkeytools.as) =================
+    p = CheatMenu.pages[14];
+    R = CheatMenu.rows[14];
+    var t1 = UI.group(p, "t1", 0, 0, 462, CheatMenu.tr("CRÉER UN JEU"));
+    r = t1.row("Organic Creations  (Mulch)", CheatMenu.tr("Jeu de plateforme : crée, teste, partage"), "mulch jeu creer createur game creator studio tools plateforme");
+    CheatMenu.btn(r, "g1", 346, 100, CheatMenu.tr("Ouvrir"), function () { CheatMenu.openMaker("49"); }, "primary");
+    R.push(r);
+    r = t1.row("Operation: Fightplan!  (Ace)", CheatMenu.tr("Jeu d'avion : crée, teste, partage"), "ace avion jeu creer createur game creator studio tools bomber");
+    CheatMenu.btn(r, "g2", 346, 100, CheatMenu.tr("Ouvrir"), function () { CheatMenu.openMaker("48"); }, "primary");
+    R.push(r);
+    t1.finish();
+    var t2 = UI.group(p, "t2", 0, 134, 462, "IFUNK");
+    r = t2.row(CheatMenu.tr("Ta musique dans le jeu"), CheatMenu.tr("Remplace la musique des mondes et de la maison"), "ifunk musique music mp3 chanson");
+    CheatMenu.ifOn = CheatMenu.btn(r, "on", 346, 100, "-", function () { FunkeyTools.turn(!FunkeyTools.on); }, "secondary");
+    R.push(r);
+    r = t2.row(CheatMenu.tr("Mes morceaux"), CheatMenu.tr("Tes MP3, une playlist par Funkey"), "ifunk mp3 playlist morceau");
+    CheatMenu.btn(r, "ls", 346, 100, CheatMenu.tr("Choisir"), function () { FunkeyTools.panel(); }, "secondary");
+    R.push(r);
+    r = t2.row(CheatMenu.tr("En lecture"), " ", "lecture suivant next skip");
+    CheatMenu.ifNow = r.sub;
+    CheatMenu.btn(r, "nx", 346, 100, CheatMenu.tr("Suivant"), function () { FunkeyTools.next(); }, "secondary");
+    R.push(r);
+    t2.finish();
+    CheatMenu.ifRefresh();
+
     // fps counter
     var fb = ModAPI.newClip(ModAPI.top, "fpsbox", 8, 8);
     UI.fill(fb, 0, 0, 74, 22, 7, 0x000000, 70);
@@ -1067,6 +1092,19 @@ CheatMenu.onRefresh = function () {
     else if (ModAPI.net.tries >= 6 || !ModAPI.net.store("server_enabled")) { CheatMenu.onSt.text = CheatMenu.tr("Hors ligne"); CheatMenu.onSt.textColor = UI.C.bad; }
     else { CheatMenu.onSt.text = CheatMenu.tr("Connexion..."); CheatMenu.onSt.textColor = UI.C.muted; }
 };
+CheatMenu.openMaker = function (id) {
+    if (!ModAPI.net.inGame()) { CheatMenu.toast(CheatMenu.tr("Entre d'abord dans la partie"), UI.C.bad); return; }
+    if (FunkeyTools.open(id) != "") { CheatMenu.toast(CheatMenu.tr("Termine d'abord ce que tu fais"), UI.C.bad); return; }
+    if (CheatMenu.win.opened) { CheatMenu.win.toggle(); }
+};
+CheatMenu.ifRefresh = function () {
+    if (!CheatMenu.ifNow || !_global.FunkeyTools) { return; }
+    CheatMenu.ifOn.txt.text = FunkeyTools.on ? CheatMenu.tr("Activé") : CheatMenu.tr("Désactivé");
+    var n = FunkeyTools.playing();
+    if (n == "") { n = CheatMenu.tr("la musique du jeu"); }
+    CheatMenu.ifNow.text = n;
+};
+ModAPI.on("ifunk", function () { CheatMenu.ifRefresh(); });
 CheatMenu.openLab = function () {
     if (!ModAPI.net.inGame()) { CheatMenu.toast(CheatMenu.tr("Entre d'abord dans la partie"), UI.C.bad); return; }
     if (!ModAPI.net.logged()) { CheatMenu.toast(CheatMenu.tr("Connexion en cours, réessaie dans quelques secondes"), UI.C.bad); return; }

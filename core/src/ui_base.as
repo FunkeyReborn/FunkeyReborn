@@ -116,6 +116,14 @@ if (!_global.UI) {
             }
             UI.circle(mc, cx, cy, s * 0.78);
         }
+        if (kind == "note") {
+            UI.dot(mc, cx - s * 0.35, cy + s * 0.55, s * 0.38, col, 100);
+            mc.lineStyle(2, col, 100);
+            mc.moveTo(cx, cy + s * 0.55);
+            mc.lineTo(cx, cy - s * 0.8);
+            mc.lineTo(cx + s * 0.6, cy - s * 0.4);
+            mc.lineStyle();
+        }
         if (kind == "globe") {
             UI.circle(mc, cx, cy, s);
             mc.moveTo(cx - s, cy); mc.lineTo(cx + s, cy);

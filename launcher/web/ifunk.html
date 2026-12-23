@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><title>iFunk</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font:15px/1.4 "Segoe UI",system-ui,sans-serif;color:#3b2a14;display:flex;align-items:center;justify-content:center}
+.card{position:relative;width:100%;max-height:100%;display:flex;flex-direction:column;background:#f7e9c4;border:5px solid #7a4e22;border-radius:22px;padding:18px 24px 16px}
+h1{margin:0;font-size:28px;color:#fff;-webkit-text-stroke:7px #1b2a4a;paint-order:stroke fill}
+.sub{margin:2px 0 10px;color:#6b4a22}#x{position:absolute;right:16px;top:10px;border:0;background:none;cursor:pointer;font:700 22px sans-serif;color:#7a4e22}
+.tabs{display:flex;gap:8px;margin-bottom:8px}.tab{flex:1;padding:8px;border:3px solid #7a4e22;border-radius:12px;background:#ecd7a0;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;color:#5a3814}.tab.on{background:#ff9a2e;color:#fff;text-shadow:0 1px 0 #8a4a00}
+.list{flex:1;overflow:auto;border:3px solid #7a4e22;border-radius:12px;background:#fffaf0;min-height:120px}.list.over{background:#fff1cc}
+h2{margin:0;padding:7px 12px;font-size:13px;color:#6b4a22;background:#f3e4bb;position:sticky;top:0;z-index:1}
+.s{display:flex;align-items:center;gap:10px;padding:5px 12px;border-top:1px solid #ecd7a0}.s label{flex:1;display:flex;gap:10px;align-items:center;cursor:pointer;min-width:0}.s span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s input{width:18px;height:18px;accent-color:#e07b00;flex:none}.s button{border:2px solid #7a4e22;border-radius:8px;background:#ecd7a0;color:#5a3814;font:700 13px sans-serif;width:32px;height:28px;cursor:pointer;flex:none}
+.empty{padding:14px 12px;color:#6b4a22}.foot{display:flex;gap:10px;align-items:center;margin-top:10px}.go{padding:10px 16px;border:3px solid #a85a00;border-radius:12px;background:#ff9a2e;color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;text-shadow:0 1px 0 #8a4a00}
+#msg{flex:1;font-weight:700;font-size:14px}.err{color:#b3261e}.ok{color:#1e7a2e}button:focus-visible,input:focus-visible{outline:3px solid #1b2a4a;outline-offset:1px}
+</style></head><body><div class="card"><button id="x" aria-label="x">&#10005;</button><h1>iFunk</h1><p class="sub" id="sub"></p>
+<div class="tabs" id="tabs"></div><div class="list" id="list"></div>
+<div class="foot"><button class="go" id="add"></button><div id="msg" role="status"></div><input type="file" id="file" accept=".mp3,audio/mpeg" multiple hidden></div></div>
+<script>
+const W={
+en:{sub:"Your music in the game. Tick the songs of each playlist.",pick:"Choose the music of your game.",all:"All Funkeys",mine:"My music",game:"Music of the game",none:"No song yet. Add MP3 files, or drop them here.",add:"Add MP3 files",usual:"The usual music",ownnote:"A song of yours stays on this computer: the other players hear the usual music.",own:"{f} has no playlist of its own: it uses the one of all Funkeys.",del:"Remove",play:"Listen",added:"{n} added",mp3:"{n}: only MP3 files",size:"{n}: too big (30 MB at most)",many:"300 songs at most",err:"The launcher does not answer"},
+fr:{sub:"Ta musique dans le jeu. Coche les morceaux de chaque playlist.",pick:"Choisis la musique de ton jeu.",all:"Tous les Funkeys",mine:"Ma musique",game:"Musiques du jeu",none:"Aucun morceau. Ajoute des MP3, ou d\u00e9pose-les ici.",add:"Ajouter des MP3",usual:"La musique habituelle",ownnote:"Un de tes morceaux reste sur ce PC : les autres joueurs entendent la musique habituelle.",own:"{f} n'a pas de playlist \u00e0 lui : il utilise celle de tous les Funkeys.",del:"Retirer",play:"\u00c9couter",added:"{n} ajout\u00e9(s)",mp3:"{n} : seulement des fichiers MP3",size:"{n} : trop gros (30 Mo maximum)",many:"300 morceaux maximum",err:"Le lanceur ne r\u00e9pond pas"},
+es:{sub:"Tu m\u00fasica en el juego. Marca las canciones de cada lista.",pick:"Elige la m\u00fasica de tu juego.",all:"Todos los Funkeys",mine:"Mi m\u00fasica",game:"M\u00fasica del juego",none:"Ninguna canci\u00f3n. A\u00f1ade archivos MP3 o su\u00e9ltalos aqu\u00ed.",add:"A\u00f1adir MP3",usual:"La m\u00fasica de siempre",ownnote:"Una canci\u00f3n tuya se queda en este PC: los dem\u00e1s oyen la m\u00fasica de siempre.",own:"{f} no tiene lista propia: usa la de todos los Funkeys.",del:"Quitar",play:"Escuchar",added:"{n} a\u00f1adida(s)",mp3:"{n}: solo archivos MP3",size:"{n}: demasiado grande (30 MB como m\u00e1ximo)",many:"300 canciones como m\u00e1ximo",err:"El lanzador no responde"},
+de:{sub:"Deine Musik im Spiel. W\u00e4hle die Lieder jeder Playlist.",pick:"W\u00e4hle die Musik deines Spiels.",all:"Alle Funkeys",mine:"Meine Musik",game:"Musik des Spiels",none:"Noch kein Lied. F\u00fcge MP3-Dateien hinzu oder zieh sie hierher.",add:"MP3 hinzuf\u00fcgen",usual:"Die \u00fcbliche Musik",ownnote:"Ein eigenes Lied bleibt auf diesem PC: die anderen h\u00f6ren die \u00fcbliche Musik.",own:"{f} hat keine eigene Playlist: es gilt die f\u00fcr alle Funkeys.",del:"Entfernen",play:"Anh\u00f6ren",added:"{n} hinzugef\u00fcgt",mp3:"{n}: nur MP3-Dateien",size:"{n}: zu gro\u00df (h\u00f6chstens 30 MB)",many:"H\u00f6chstens 300 Lieder",err:"Der Launcher antwortet nicht"}};
+const T=W[(navigator.language||"en").slice(0,2)]||W.en,$=i=>document.getElementById(i),Q=new URLSearchParams(location.search),PICK=Q.get("mode")==="pick",who=Q.get("who")||"*",song=(Q.get("song")||"").replace(/^ifunk-/,"");
+let S={songs:[],game:[],lists:{}},key="*",au=new Audio(),playing="";
+const el=(t,p,c)=>{const e=document.createElement(t);Object.assign(e,p||{});(c||[]).forEach(x=>e.append(x));return e};
+const msg=(t,c)=>{$("msg").textContent=t;$("msg").className=c||""};
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"X-Fk":"1"},body:b}).then(r=>r.json()).catch(()=>({ok:false,error:"err"}));
+$("sub").textContent=PICK?T.pick:T.sub;$("add").textContent=T.add;
+function draw(){
+  const top=$("list").scrollTop;$("tabs").textContent="";$("tabs").style.display=PICK||who==="*"?"none":"";
+  for(const k of ["*",who])$("tabs").append(el("button",{className:"tab"+(k===key?" on":""),textContent:k==="*"?T.all:k,onclick:()=>{key=k;msg("");draw()}}));
+  const L=S.lists[key]||[],box=$("list");box.textContent="";
+  const row=(s,own)=>{const i=el("input",{type:PICK?"radio":"checkbox",name:"s",checked:PICK?s.id===(S.known?song:""):L.includes(s.id)});
+    i.onchange=()=>{if(PICK){au.pause();parent.postMessage({ifunkPick:s.id},"*");return}
+      const l=(S.lists[key]||[]).filter(x=>x!==s.id);if(i.checked)l.push(s.id);S.lists[key]=l;post("/__ifunk",JSON.stringify({key,list:l})).then(tell)};
+    const r=el("div",{className:"s"},[el("label",{},[i,el("span",{textContent:s.name,title:s.name})])]);
+    if(s.id){const b=el("button",{textContent:playing===s.id?"\u25A0":"\u25B6",title:T.play});b.setAttribute("aria-label",T.play+" "+s.name);b.onclick=()=>{if(playing===s.id){au.pause();playing=""}else{au.src="/__ifunk/"+s.id+".mp3";au.volume=.6;au.play().catch(()=>{});playing=s.id}draw()};r.append(b)}
+    if(own&&!PICK){const d=el("button",{textContent:"\u2715",title:T.del});d.setAttribute("aria-label",T.del+" "+s.name);d.onclick=()=>post("/__ifunk/del?"+s.id,"").then(load).then(tell);r.append(d)}
+    box.append(r)};
+  if(PICK)row({id:"",name:T.usual});
+  if(!PICK&&key!=="*"&&!L.length)box.append(el("div",{className:"empty",textContent:T.own.replace("{f}",key)}));
+  box.append(el("h2",{textContent:T.mine}));S.songs.forEach(s=>row(s,true));if(!S.songs.length)box.append(el("div",{className:"empty",textContent:T.none}));
+  else if(PICK)box.append(el("div",{className:"empty",textContent:T.ownnote}));
+  box.append(el("h2",{textContent:T.game}));S.game.forEach(s=>row(s));box.scrollTop=top}
+const tell=()=>parent.postMessage("fk-ifunk","*");
+const load=()=>fetch("/__ifunk").then(r=>r.json()).then(d=>{S=d;S.known=d.songs.concat(d.game).some(s=>s.id===song);draw()}).catch(()=>msg(T.err,"err"));
+async function add(files){let n=0,bad="";for(const f of files){const r=f.size>30<<20?{error:"size"}:await post("/__ifunk/add?"+encodeURIComponent(f.name),f);if(r.ok)n++;else bad=(T[r.error]||T.err).replace("{n}",f.name)}
+  await load();tell();msg(bad||T.added.replace("{n}",n),bad?"err":"ok")}
+$("add").onclick=()=>$("file").click();$("file").onchange=()=>{add([...$("file").files]);$("file").value=""};
+$("list").ondragover=e=>{e.preventDefault();$("list").classList.add("over")};$("list").ondragleave=()=>$("list").classList.remove("over");
+document.ondragover=document.ondrop=e=>e.preventDefault();$("list").ondrop=e=>{e.preventDefault();$("list").classList.remove("over");add([...e.dataTransfer.files])};
+$("x").onclick=()=>parent.postMessage("fk-close","*");document.onkeydown=e=>{if(e.key==="Escape")$("x").click()};au.onended=()=>{playing="";draw()};load();
+</script></body></html>

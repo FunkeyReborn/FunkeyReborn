@@ -22,6 +22,8 @@ More: [docs/INSTALL.md](docs/INSTALL.md) (details) · [docs/TROUBLESHOOTING.md](
 
 **Got the real USB hub and toys?** They work here too, without the driver of 2007: [docs/HUB.md](docs/HUB.md).
 
+**Funkey Tools:** make your own platform and plane games with the original editors of Ace and Mulch, share and rate them again, and play your own music with iFunk, the figure Mattel never released: [docs/FUNKEY_TOOLS.md](docs/FUNKEY_TOOLS.md).
+
 ## How the pieces fit
 
 ```
@@ -41,7 +43,7 @@ More: [docs/INSTALL.md](docs/INSTALL.md) (details) · [docs/TROUBLESHOOTING.md](
 
 ```
 core/       build.py (patches Main.swf, compiles mods)  modc.py  rdf.py  swfkit.py  src/ (ModAPI + UI)
-mods/       essential mods: cheatmenu (F8), widescreen, i18n
+mods/       essential mods: cheatmenu (F8), funkeytools, widescreen, i18n
 launcher/   launcher.py (Ruffle host), AS3 bridge, web page
 server/     mpserver.py: local "Arkone" server (unique Funkey names, accounts, friends) - experimental
 testbench/  headless test bench (Ruffle + Playwright)
