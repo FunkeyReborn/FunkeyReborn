@@ -35,4 +35,37 @@ for f in sorted(glob.glob(os.path.join(HERE, '*.py'))):
     if os.path.basename(f) == 'test_core.py': continue
     t = open(f, encoding='utf-8').read()
     check('%s: plain script (no interpreter line, no environment setup)' % os.path.basename(f), not t.startswith('#' + '!') and ('ve' + 'nv') not in t.lower())
+
+print('packs (content.py)')
+import json as _j, tempfile as _t, zipfile as _z
+import rdf as _r
+g = _t.mkdtemp(); sysd = os.path.join(g, 'data', 'system'); os.makedirs(sysd)
+BASE = {'funkeys': '<funkeys>\r\n  <funkey series="1" id="00000047" url="scratch.swf" rarity="0" name="Scratch"/>\r\n</funkeys>', 'items': '<items>\r\n  <item id="1a" type="0"/>\r\n</items>', 'messages': '<messages><message id="x" txt="y"/></messages>',
+        'zones': '<zones><zone id="city"><access><funkey id="00000047"/></access></zone></zones>', 'games': '<games><game id="1"><access><funkey id="00000047"/></access></game></games>', 'gamerooms': '<gamerooms/>',
+        'marts': '<marts>\r\n  <mart id="2" url="scratch.swf" show-items="19" currency="coins"><access><funkey id="00000047"/></access><items><item id="1a"/></items></mart>\r\n</marts>'}
+for n in BASE: open(os.path.join(sysd, n + '.rdf'), 'wb').write(_r.encode(BASE[n]))
+R = lambda n: _r.decode(open(os.path.join(sysd, n + '.rdf'), 'rb').read())
+PK = {'id': 'tp', 'name': 'T', 'version': '1.0.0', 'funkeys': [{'id': '0F000001', 'name': 'A "b" <c>', 'url': 'tp_a.swf', 'series': '1', 'rarity': 0, 'like': '00000047'}],
+      'items': [{'id': '12345', 'name': 'Lamp', 'type': '8', 'loc': 'floor', 'cost': 5, 'rarity': 0, 'file': '12345.swf', 'icon': '12345_i.swf', 'ox': 0, 'oy': 0, 'busy': '', 'on_items': False, 'area': '0:0', 'variants': ['x', 'y'], 'shops': ['2']}], 'shop': {'id': '300', 'name': 'S', 'look': 'bluemart.swf'}}
+def zpack(p, extra=()):
+    f = os.path.join(g, 'p.zip')
+    with _z.ZipFile(f, 'w') as z:
+        z.writestr('tp/content.json', _j.dumps(p))
+        for n in ('funkeys/tp_a.swf', 'items/12345.swf', 'items/12345_i.swf') + tuple(extra): z.writestr('tp/files/' + n, 'data')
+    return f
+content.install_pack(g, zpack(PK, ('funkeys/scratch.swf', '../../evil.swf', 'zones/tp_x.exe')))
+check('rows added, names escaped', R('funkeys').count('mod="tp"') == 1 and '&quot;b&quot; &lt;c&gt;' in R('funkeys') and R('items').count('mod="tp"') == 2 and 'no_busy="1"' in R('items'))
+check('same access as the model, more things in the shop, own shop', all('0F000001' in R(n) for n in ('zones', 'games', 'marts')) and 'show-items="21"' in R('marts') and 'id="300"' in R('marts') and 'mart_300' in R('messages'))
+check('files copied, none outside the names of the pack', os.path.exists(os.path.join(g, 'funkeys', 'tp_a.swf')) and not os.path.exists(os.path.join(g, 'funkeys', 'scratch.swf')) and not any('evil' in f or f.endswith('.exe') for _, _, fs in os.walk(g) for f in fs))
+one = {n: R(n) for n in BASE}; content.install_pack(g, zpack(PK)); check('installing twice changes nothing', one == {n: R(n) for n in BASE})
+other = _j.loads(_j.dumps(PK)); other['id'] = 'zz'
+try: content.install_pack(g, zpack(other)); good = False
+except content.PackError: good = one == {n: R(n) for n in BASE}
+check('an id already used is refused, nothing written', good)
+for k, v in (('id', '../x'), ('funkeys', [{'id': 'zz'}]), ('items', 5)):
+    try: content.check_pack({**PK, k: v}); good = False
+    except content.PackError: good = True
+    check('damaged pack refused: ' + k, good)
+content.remove_pack(g, 'tp'); check('removing gives back the same data', {n: R(n) for n in BASE} == BASE and not os.path.exists(os.path.join(g, 'items', '12345.swf')))
+
 print('\n%d passed, %d failed' % (ok, fail)); sys.exit(1 if fail else 0)

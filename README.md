@@ -34,7 +34,7 @@ More: [docs/INSTALL.md](docs/INSTALL.md) (details) · [docs/TROUBLESHOOTING.md](
 | Repository | What it is |
 |---|---|
 | **FunkeyReborn** (this one) | The core: patcher, mod API + UI, compiler, essential mods (F8 menu, widescreen, language), Ruffle launcher, AS3 bridge, local server, test bench |
-| [SDK](https://github.com/FunkeyReborn/SDK) | For mod authors: CLI, docs, examples, level editor, HD pipeline |
+| [SDK](https://github.com/FunkeyReborn/SDK) | For mod authors: CLI, docs, examples, Studio (worlds, Funkeys, items), HD pipeline |
 | [Mods](https://github.com/FunkeyReborn/Mods) | Extra mods and worlds: day/night, weather, seasons, cribs, comfort, HD loader, Funky Park, Ashen Hollow |
 
 ## What's in this repository
