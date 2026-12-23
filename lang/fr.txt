@@ -5147,3 +5147,5 @@ ffadf7d73e	le Marché-Ace
 ffb036128d	Royalton Racing Complex
 ffeb5fd08e	la Voiture en Peluche violette
 fff3f17fb7	Maire Sayso. Je voulais vous parler de faire briller mon étoile sur l'Allée des Célébrités.
+e83249bd3b	!Ma cabane
+37fc88d57a	Retour à la station

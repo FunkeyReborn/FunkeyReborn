@@ -71,4 +71,14 @@ check('cutting room: Bandit, the trees, a shop that sells items the game already
 content.remove_pack(g, 'cutting_room'); check('and back', keep == {n: R(n) for n in BASE})
 content.remove_pack(g, 'tp'); check('removing gives back the same data', {n: R(n) for n in BASE} == BASE and not os.path.exists(os.path.join(g, 'items', '12345.swf')))
 
+print('cribs of the demo')
+import random, zlib, demo_cribs
+def deflate(b, *a): z = zlib.compressobj(9, zlib.DEFLATED, -15, *a); return z.compress(b) + z.flush()
+rnd = random.Random(1); text = b''.join(rnd.choice([b'funkey ', b'crib ', b'town, ', bytes([rnd.randrange(256)])]) for _ in range(9000))
+check('inflate: own and fixed codes', demo_cribs.nsis_inflate(deflate(text)) == text and demo_cribs.nsis_inflate(deflate(text, 9, zlib.Z_FIXED)) == text)
+raw = bytes(range(256)); check('inflate: stored block without its check', demo_cribs.nsis_inflate(b'\0' + (256).to_bytes(2, 'little') + raw + deflate(text)) == raw + text)
+try: demo_cribs.edit(g, os.path.join(HERE, 'src')); good = False
+except (ValueError, OSError): good = True
+check('another folder is refused', good)
+
 print('\n%d passed, %d failed' % (ok, fail)); sys.exit(1 if fail else 0)

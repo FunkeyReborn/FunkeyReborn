@@ -20,7 +20,7 @@ Running from a git clone works too (clone into the game folder, system Python 3 
 
 More: [docs/INSTALL.md](docs/INSTALL.md) (details) · [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
-**In French too:** items, story, quests and chat, F8 › Graphics › Language of the game. Add yours: [docs/LANGUAGE.md](docs/LANGUAGE.md). **Funkeystown of 2007** is one more world: [docs/OLD_FUNKEYSTOWN.md](docs/OLD_FUNKEYSTOWN.md).
+**In French too:** items, story, quests and chat, F8 › Graphics › Language of the game. Add yours: [docs/LANGUAGE.md](docs/LANGUAGE.md). **Funkeystown of 2007** is one more world: [docs/OLD_FUNKEYSTOWN.md](docs/OLD_FUNKEYSTOWN.md). **The 11 cribs of the free demo of 2009** can be visited from the station: [docs/DEMO_CRIBS.md](docs/DEMO_CRIBS.md).
 
 **Got the real USB hub and toys?** They work here too, without the driver of 2007: [docs/HUB.md](docs/HUB.md).
 
@@ -47,7 +47,7 @@ More: [docs/INSTALL.md](docs/INSTALL.md) (details) · [docs/TROUBLESHOOTING.md](
 
 ```
 core/       build.py (patches Main.swf, compiles mods)  modc.py  rdf.py  swfkit.py  src/ (ModAPI + UI)
-mods/       essential mods: cheatmenu (F8), funkeytools, widescreen, i18n
+mods/       essential mods: cheatmenu (F8), funkeytools, widescreen, i18n, demo_cribs
 launcher/   launcher.py (Ruffle host), AS3 bridge, web page
 server/     mpserver.py: local "Arkone" server (unique Funkey names, accounts, friends) - experimental
 testbench/  headless test bench (Ruffle + Playwright)
