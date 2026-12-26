@@ -32,6 +32,8 @@ WorldPlayers.draw = function (o, z) {
         o.mc.isWalker = false;
         o.mf = o.f;
         _global.setTimeout(o.mc, "initGuest", 200, o.name);
+        // in a zone the game loads the picture of a character only on demand (else: a shadow and nothing else)
+        _global.setTimeout(o.mc, "loadAvatar", 250, _level0.DataMng.getFunkeyData(o.f).url);
     }
     var at = o.x + ":" + o.y;
     if (o.at == at) { return; }
