@@ -8,6 +8,10 @@
 
 > **Status:** working and tested on a real PC, multiplayer included (FunkeyReborn and OpenFK connected to the same server). AS3 mini-games and multiplayer are still young, feedback is welcome. See [Known limits](#known-limits).
 
+## Protocol documentation
+
+The full server protocol of the game is written down in [FunkeyServer: docs/PROTOCOL.md](https://github.com/FunkeyReborn/FunkeyServer/blob/main/docs/PROTOCOL.md), for anybody who wants to write or finish a server.
+
 ## Install (3 steps)
 
 1. **Install U.B. Funkeys** the usual way. You should have a folder with `Main.swf` in it (the *game folder*).
