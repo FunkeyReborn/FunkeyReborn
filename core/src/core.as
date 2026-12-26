@@ -567,6 +567,29 @@ if (!_global.ModAPI) {
         if (m != "") { _level0.popupMng_mc.openPopup("small", m.toUpperCase(), 6); }
         ModAPI.emit("gift", j);
     };
+    // ---- phones: only the shop marks the profile "has a phone", and without the mark the phone button stays grey.
+    // A phone received any other way (gift of the admin, cheat menu) is marked here.
+    ModAPI.phones = {};
+    ModAPI.phones.tick = function () {
+        var u = _level0.User;
+        if (!u || !u.findItem || !u.hasPhone || u.hasPhone()) { return; }
+        var ids = [349, 353, 357, 361];
+        var letters = "abcdefg";
+        var i = 0;
+        while (i < ids.length) {
+            var k = 0;
+            while (k < letters.length) {
+                if (u.findItem(ids[i] + letters.charAt(k)) != null) {
+                    u.setPhone(true);
+                    _level0.toolBar_mc.chatMng_mc.buddiesList_mc.updateButtons();
+                    ModAPI.saveProfile();
+                    return;
+                }
+                k++;
+            }
+            i++;
+        }
+    };
     ModAPI.gifts.tick = function () {
         if (!ModAPI.net.logged()) { ModAPI.gifts.said = null; return; }
         if (!ModAPI.net.inGame()) { return; }
@@ -591,7 +614,7 @@ if (!_global.ModAPI) {
     ModAPI.net.tick = function () {
         ModAPI.net.n++;
         ModAPI.gifts.work();
-        if (ModAPI.net.n % 15 == 0) { ModAPI.net.patch(); ModAPI.net.autoLogin(); ModAPI.keystones.tick(); ModAPI.gifts.tick(); }
+        if (ModAPI.net.n % 15 == 0) { ModAPI.net.patch(); ModAPI.net.autoLogin(); ModAPI.keystones.tick(); ModAPI.gifts.tick(); if (ModAPI.net.logged()) { ModAPI.phones.tick(); } }
         var a = _level0.ArkOne;
         if (!a || !a.send2plugin || a.fkHooked) { return; }
         a.fkHooked = true;
