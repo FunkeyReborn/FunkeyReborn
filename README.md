@@ -6,7 +6,7 @@
 
 > Fan project. Not affiliated with, endorsed by, or sponsored by Mattel / Radica. **No game files are included**: you need your own copy of U.B. Funkeys.
 
-> **Status:** working and tested on a real PC. AS3 mini-games and the multiplayer server are still young, feedback is welcome. See [Known limits](#known-limits).
+> **Status:** working and tested on a real PC, multiplayer included (FunkeyReborn and OpenFK connected to the same server). AS3 mini-games and multiplayer are still young, feedback is welcome. See [Known limits](#known-limits).
 
 ## Install (3 steps)
 
@@ -47,9 +47,9 @@ More: [docs/INSTALL.md](docs/INSTALL.md) (details) · [docs/TROUBLESHOOTING.md](
 
 ```
 core/       build.py (patches Main.swf, compiles mods)  modc.py  rdf.py  swfkit.py  src/ (ModAPI + UI)
-mods/       essential mods: cheatmenu (F8), funkeytools, widescreen, i18n, demo_cribs
+mods/       essential mods: cheatmenu (F8), funkeytools, widescreen, i18n, demo_cribs, worldplayers, chatfix
 launcher/   launcher.py (Ruffle host), AS3 bridge, web page
-server/     mpserver.py: local "Arkone" server (unique Funkey names, accounts, friends) - experimental
+server/     mpserver.py: local "Arkone" server (accounts, friends, chat, games, gifts, players in the worlds)
 testbench/  headless test bench (Ruffle + Playwright)
 docs/       install guide, troubleshooting, architecture
 ```
@@ -62,7 +62,7 @@ Launcher options: `--no-as3` (no AS3 bridge) · `--no-mp` (no local server, 100%
 ## Known limits
 
 - **AS3 support is rough.** Paradox Green games (Lillytadd Tiles, Rasteroids) and user levels run on a hidden second Ruffle player through a LocalConnection bridge. They work but expect glitches. Some games need the right Funkey (Tadd for Lillytadd, Rastro for Rasteroids).
-- **Multiplayer:** the game always runs on its own built-in local server and logs you in automatically with your profile name, no registration (friends, chat, Angus' Lab); F8 > Online, the globe button or F9 joins somebody else's server instead (see [docs/MULTIPLAYER.md](docs/MULTIPLAYER.md)). To host a server for friends, use [FunkeyServer](https://github.com/FunkeyReborn/FunkeyServer). All eight multiplayer games can be played by two players on the same server; `FunkeyBot`, the always-online friend, plays Lillytadd Tiles. It is still young: tell us what goes wrong.
+- **Multiplayer:** the game always runs on its own built-in local server and logs you in automatically with your profile name, nothing to type (friends, chat, Angus' Lab). On somebody else's server, a free name is registered for you, so your friends are kept; F8 > Online, the globe button or F9 joins somebody else's server instead (see [docs/MULTIPLAYER.md](docs/MULTIPLAYER.md)). To host a server for friends, use [FunkeyServer](https://github.com/FunkeyReborn/FunkeyServer). All eight multiplayer games can be played by two players on the same server; `FunkeyBot`, the always-online friend, plays Lillytadd Tiles. Players see each other in the worlds. It is still young: tell us what goes wrong.
 - Mods are AS2 and live in the main movie, so the overlay is hidden while an AS3 minigame is on top.
 - The mod compiler supports a **subset** of ActionScript 2 (no `break`, `continue`, `try`, `switch`, classes). See the SDK docs.
 - Launcher messages are partly in French for now.

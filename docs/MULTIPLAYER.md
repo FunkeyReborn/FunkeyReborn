@@ -28,8 +28,10 @@ The original game only tests the server with a guest login and disconnects at on
 logs the player in once the profile is loaded (`ModAPI.net.autoLogin` in `core/src/core.as`). The built-in server creates the account from the profile name.
 Your save stays a local file: it is not synchronised with the server copy in this mode.
 
-On somebody else's server a name that has no account there plays as a guest, under the profile name (`Leo2` if `Leo` is taken): games, chat and the lab work,
-friends and purchases last for the session only.
+On somebody else's server, the first login **registers your profile name** if it is free, with a random key kept on your PC: next time you come back to the
+same account and the same friends. If the name is taken, or too short (3 characters at least) or too long (16 at most), you play as a guest, and friends
+last for the session only. The key is not a password you can type: another PC, or a browser profile that was wiped, cannot use that account
+(the server owner can set a new password in the panel).
 A Funkey name registered in the game's own options keeps working as before.
 
 ### Angus Manor and its elevator
@@ -41,7 +43,7 @@ in Angus' Lab). Each keystone lights a button of the elevator and unlocks one of
 ### Admin panel of the local server
 
 F8 › **Online** › **Admin panel**, or F9 › **Local server** › **Admin panel**: **Give** (coins, coconuts, items, familiars, a message), accounts (new password, delete), settings of the mini-games, shared games, who is
-connected and the log. It opens in its own window, only from the game and only on this PC, so there is no password. A server for friends has its own panel
+connected and the log. It is in English, French, Spanish or German (menu at the top right). It opens in its own window, only from the game and only on this PC, so there is no password. A server for friends has its own panel
 with more in it (bans, whitelist, settings): see FunkeyServer.
 
 **Give** works for anyone who is connected, you included, with or without an account. A gift for an account that is not connected waits for the next time.
@@ -56,6 +58,21 @@ py FunkeyServer/funkeyserver.py --name "My world" --password secret
 Friends join it from the panel above. Settings, admin console, plugins and Docker are documented in the FunkeyServer README.
 Playing outside your home network: forward TCP **7777**, or put everyone on a VPN such as Tailscale or ZeroTier. Set a password if the port is
 reachable from the internet; the connection is not encrypted, so do not reuse a real password.
+
+## Playing with other clients
+
+Tested on one FunkeyServer with three games at once (December 2026).
+
+| | OpenFK | OpenFK patched with FunkeyReborn | FunkeyReborn |
+|---|---|---|---|
+| Accounts, friends, private messages | yes | yes | yes |
+| Crib invitations | yes, with a house phone bought in a shop | yes | yes |
+| Gifts of the admin panel | no | yes | yes |
+| See each other in the worlds | no | yes | yes |
+| Newest chat message shown at once | no | yes | yes |
+
+An invitation: from your crib, with a house phone placed in it, select a friend who is online and not busy, then press the phone button.
+The cell phone is only for chat. The shops show a random part of their stock: come back if the house phone is not there.
 
 ## How it works
 
@@ -100,6 +117,7 @@ Checked against the community servers: [UBFunkeysServer](https://github.com/Laut
 |---|---|
 | 0 Core, 1 Users, 7 Galaxy (profile save/load, leaderboards) | yes |
 | 10 Trunk (Angus' Lab shop) | yes, everything free |
+| 13 Gifts (admin panel), 14 World presence (`server/world.py`) | yes, FunkeyReborn games only |
 | 2 Chat: lobbies, crib visits, presence, messages, world sync (`server/chat.py`) | yes, from the Terra protocol notes; rooms, messages, movement and crib visits checked with two real games |
 | 3-6, 8, 9, 11, 12 Multiplayer games (`server/mpgames.py`) | yes, all eight, see below |
 
