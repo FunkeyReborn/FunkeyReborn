@@ -20,7 +20,7 @@ for name in ('net.send', 'net.on', 'net.online', 'net.incoming', 'net.tick', 'ad
     check('ModAPI.%s is defined' % name, re.search(r'ModAPI\.%s\s*=' % re.escape(name), core) is not None)
 check('the net hook runs every frame until it is installed', 'ModAPI.net.tick();' in core)
 check('core emits the "net" event', 'ModAPI.emit("net")' in core)
-check('the player is logged in automatically with the profile name', 'ModAPI.net.autoLogin();' in core and '_level0.User.sName, password: "local", guest: 0' in core)
+check('the player is logged in automatically with the profile name', 'ModAPI.net.autoLogin();' in core and '_level0.User.sName, password: ModAPI.net.key(), guest: 0' in core)
 check('the profile stays a local save during an automatic session', 'ModAPI.net.localSave(cu, "checkProfileUser")' in core and 'ModAPI.net.localSave(_level0, "userLogout")' in core)
 check('the unique name question is skipped at login', 'type == "web_registration" && ce.method == "localLogin"' in core)
 check('every familiar brings its keystone in Angus Manor', 'u.setArtefact("keystone", id' in core and 'ModAPI.keystones.tick();' in core)

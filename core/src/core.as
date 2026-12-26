@@ -388,6 +388,19 @@ if (!_global.ModAPI) {
         tb.initChatBtn();
         ModAPI.emit("login", a.oUser.login);
     };
+    // the password of the automatic login: made once, kept with the mods' settings. The server gives the name to whoever brought it first.
+    ModAPI.net.key = function () {
+        var so = SharedObject.getLocal("fk_account");
+        if (!so.data.key) {
+            var abc = "abcdefghijklmnopqrstuvwxyz0123456789";
+            var k = "fk-";
+            var i = 0;
+            while (i < 24) { k += abc.charAt(Math.floor(Math.random() * 36)); i++; }
+            so.data.key = k;
+            so.flush();
+        }
+        return so.data.key;
+    };
     ModAPI.net.autoLogin = function () {
         var a = _level0.ArkOne;
         if (!a || !a.oUser || a.oUser.logged || !ModAPI.net.inGame()) { return; }
@@ -396,7 +409,7 @@ if (!_global.ModAPI) {
         ModAPI.net.next = getTimer() + 8000;
         a.onUserLogin = ModAPI.net.onLogin;
         if (ModAPI.net.asGuest) { _level0.connectArkone({ guest: 1 }); }
-        else { _level0.connectArkone({ login: "" + _level0.User.sName, password: "local", guest: 0 }); }
+        else { _level0.connectArkone({ login: "" + _level0.User.sName, password: ModAPI.net.key(), guest: 0 }); }
     };
     // While autoLogin is in charge the profile stays a purely local save: the game must not synchronise it with the server copy.
     ModAPI.net.localSave = function (obj, name) {
