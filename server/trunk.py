@@ -6,7 +6,7 @@ Messages (game -> server, answered as <h10_0><tag .../></h10_0>):
   gsl   splash (specials)                       gutc  number of transactions       gut  transaction list
   asp   asset parameter (familiar start, jammers used)
   bf bj bm bc bi br   buy a familiar / jammer pack / mood / cleaning station / item  -> balance
-Everything is free: the balance never goes down.  The catalog (trunk_catalog.json) lists the item ids the game ships in Game\\trunk and Game\\items.
+Everything is free, unless fair play is on (fairplay.py): then the money is earned by playing.  The catalog (trunk_catalog.json) lists the item ids the game ships in Game\\trunk and Game\\items.
 """
 import os, json, re, time
 import fairplay
